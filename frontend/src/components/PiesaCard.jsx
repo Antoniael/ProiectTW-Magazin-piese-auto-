@@ -1,53 +1,79 @@
 import { Link } from "react-router-dom";
-import { ETICHETE_TIP } from "../constants.js";
-import styles from "./PiesaCard.module.css";
+import { ETICHETE_TIP, ICONS_TIP, getPretPiesa } from "../constants.js";
+import { useCart } from "../context/cartContext.js";
 
 export default function PiesaCard({ piesa, onToggle, onDelete }) {
+  const { addToCart } = useCart();
+  const pret = getPretPiesa(piesa);
+
   return (
     <li
-      className={piesa.inStoc ? styles.card : `${styles.card} ${styles.done}`}
+      className={!piesa.inStoc ? "item-card done" : "item-card"}
       data-testid="item"
       data-id={piesa.id}
     >
-      <div className={styles.main}>
-        <input
-          type="checkbox"
-          checked={piesa.inStoc}
-          onChange={() => onToggle(piesa.id)}
-          aria-label={`Marchează ${piesa.titlu}`}
-          data-testid="item-toggle"
-        />
+      <div className="card-thumb">
+        <span className="part-icon">{ICONS_TIP[piesa.tip] || "🔧"}</span>
+      </div>
 
-        <div className={styles.info}>
-          <div className={styles.meta}>
-            <span className={`badge badge-${piesa.tip}`}>
-              {ETICHETE_TIP[piesa.tip] || piesa.tip}
-            </span>
-            <span className={styles.partCode}>COD: AP-00{piesa.id}</span>
-          </div>
+      <div className="card-main">
+        <div className="card-header-row">
+          <span className={`badge badge-${piesa.tip}`}>
+            {ETICHETE_TIP[piesa.tip] || piesa.tip}
+          </span>
+          <span className="part-code">COD: AP-00{piesa.id}</span>
+          <span className="part-price">{pret} RON</span>
+        </div>
 
-          <Link
-            to={`/piese/${piesa.id}`}
-            className={styles.title}
-            data-testid="item-link"
-          >
+        <Link
+          to={`/piese/${piesa.id}`}
+          className="part-title"
+          data-testid="item-link"
+          style={{ textDecoration: "none", color: "inherit", display: "inline-block" }}
+        >
+          <h3 className="part-title" data-testid="item-title" style={{ margin: 0 }}>
             {piesa.titlu}
-          </Link>
+          </h3>
+        </Link>
 
-          <span className={`${styles.status} ${piesa.inStoc ? styles.inStock : styles.outOfStock}`}>
-            {piesa.inStoc ? "● În stoc" : "○ Indisponibil"}
+        <div className="card-status-row">
+          <span className={piesa.inStoc ? "stock-tag in-stock" : "stock-tag out-of-stock"}>
+            {piesa.inStoc ? "● În stoc (livrare 24-48h)" : "○ Indisponibil"}
           </span>
         </div>
       </div>
 
-      <button
-        className="btn-danger"
-        onClick={() => onDelete(piesa.id)}
-        aria-label={`Șterge ${piesa.titlu}`}
-        data-testid="item-delete"
-      >
-        Șterge
-      </button>
+      <div className="card-actions">
+        <button
+          type="button"
+          className="btn-add-cart"
+          onClick={() => addToCart(piesa)}
+          disabled={!piesa.inStoc}
+          title={piesa.inStoc ? "Adaugă piesa în coș" : "Piesa este indisponibilă"}
+        >
+          🛒 În coș
+        </button>
+
+        <label className="card-left" title="Comută disponibilitatea în stoc">
+          <input
+            type="checkbox"
+            checked={piesa.inStoc}
+            onChange={() => onToggle(piesa.id)}
+            data-testid="item-toggle"
+          />
+          <span className="stock-label">În stoc</span>
+        </label>
+
+        <button
+          className="btn-danger"
+          onClick={() => onDelete(piesa.id)}
+          aria-label={`Șterge ${piesa.titlu}`}
+          title="Șterge piesa din catalog"
+          data-testid="item-delete"
+        >
+          🗑️ Șterge
+        </button>
+      </div>
     </li>
   );
 }

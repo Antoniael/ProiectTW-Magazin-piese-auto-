@@ -1,0 +1,107 @@
+import { useState, useEffect } from "react";
+import { CartContext } from "./cartContext.js";
+import { getPretPiesa } from "../constants.js";
+
+const STORAGE_KEY = "vyc_prod_cart";
+
+function incarcaCosInitial() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export default function CartProvider({ children }) {
+  const [items, setItems] = useState(incarcaCosInitial);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // ignoră erorile de stocare
+    }
+  }, [items]);
+
+  function addToCart(piesa) {
+    const pret = getPretPiesa(piesa);
+    setItems((prev) => {
+      const exista = prev.find((item) => item.id === piesa.id);
+      if (exista) {
+        return prev.map((item) =>
+          item.id === piesa.id
+            ? { ...item, cantitate: item.cantitate + 1 }
+            : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: piesa.id,
+          titlu: piesa.titlu,
+          tip: piesa.tip,
+          pret,
+          cantitate: 1,
+        },
+      ];
+    });
+    setIsOpen(true);
+  }
+
+  function removeFromCart(id) {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  }
+
+  function updateQuantity(id, delta) {
+    setItems((prev) =>
+      prev
+        .map((item) =>
+          item.id === id ? { ...item, cantitate: item.cantitate + delta } : item
+        )
+        .filter((item) => item.cantitate > 0)
+    );
+  }
+
+  function clearCart() {
+    setItems([]);
+  }
+
+  function openCart() {
+    setIsOpen(true);
+  }
+
+  function closeCart() {
+    setIsOpen(false);
+  }
+
+  function toggleCart() {
+    setIsOpen((prev) => !prev);
+  }
+
+  const totalItems = items.reduce((sum, item) => sum + item.cantitate, 0);
+  const totalPrice = items.reduce((sum, item) => sum + item.pret * item.cantitate, 0);
+
+  return (
+    <CartContext.Provider
+      value={{
+        items,
+        isOpen,
+        totalItems,
+        totalPrice,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+        openCart,
+        closeCart,
+        toggleCart,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}

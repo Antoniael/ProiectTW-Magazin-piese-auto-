@@ -9,3 +9,26 @@ export const TIPURI = [
 export const ETICHETE_TIP = Object.fromEntries(
   TIPURI.map((p) => [p.value, p.label])
 );
+
+export const ICONS_TIP = {
+  franare: "🛑",
+  motor: "⚙️",
+  suspensie: "🛞",
+  caroserie: "🚗",
+};
+
+const PRETURI_BAZA = {
+  motor: 185,
+  franare: 240,
+  suspensie: 310,
+  caroserie: 420,
+};
+
+export function getPretPiesa(piesa) {
+  if (piesa?.pret !== undefined && piesa?.pret !== null && Number(piesa.pret) > 0) {
+    return Number(piesa.pret);
+  }
+  const baza = PRETURI_BAZA[piesa?.tip] ?? 150;
+  const idNum = Number(piesa?.id) || 0;
+  return baza + ((idNum * 25) % 100);
+}

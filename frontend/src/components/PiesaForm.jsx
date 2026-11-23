@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { TIPURI } from "../constants";
-import styles from "./PiesaForm.module.css";
+import { TIPURI } from "../constants.js";
 
 const TITLU_MAX = 100;
 
@@ -8,6 +7,7 @@ const TITLU_MAX = 100;
 export default function PiesaForm({ onAdd }) {
   const [titlu, setTitlu] = useState("");
   const [tip, setTip] = useState("motor");
+  const [pret, setPret] = useState("");
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -16,6 +16,9 @@ export default function PiesaForm({ onAdd }) {
     if (t === "") return "Titlul este obligatoriu.";
     if (t.length > TITLU_MAX) {
       return `Titlul are maximum ${TITLU_MAX} de caractere.`;
+    }
+    if (pret !== "" && (Number.isNaN(Number(pret)) || Number(pret) <= 0)) {
+      return "Prețul trebuie să fie un număr pozitiv.";
     }
     return "";
   }
@@ -30,9 +33,14 @@ export default function PiesaForm({ onAdd }) {
     setEroare("");
     setTrimite(true);
     try {
-      await onAdd({ titlu: titlu.trim(), tip, inStoc: true });
+      const payload = { titlu: titlu.trim(), tip, inStoc: true };
+      if (pret !== "") {
+        payload.pret = Number(pret);
+      }
+      await onAdd(payload);
       setTitlu("");
       setTip("motor");
+      setPret("");
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -41,7 +49,7 @@ export default function PiesaForm({ onAdd }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate data-testid="form">
+    <form className="item-form" onSubmit={handleSubmit} noValidate data-testid="form">
       <label>
         Denumire piesă
         <input
@@ -70,6 +78,18 @@ export default function PiesaForm({ onAdd }) {
         </select>
       </label>
 
+      <label>
+        Preț (RON) — opțional
+        <input
+          type="number"
+          min="1"
+          step="1"
+          value={pret}
+          onChange={(e) => setPret(e.target.value)}
+          placeholder="Ex: 195 (implicit auto)"
+        />
+      </label>
+
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
@@ -78,7 +98,7 @@ export default function PiesaForm({ onAdd }) {
 
       <button
         type="submit"
-        className="btn"
+        className="submit-btn"
         disabled={trimite}
         data-testid="form-submit"
       >

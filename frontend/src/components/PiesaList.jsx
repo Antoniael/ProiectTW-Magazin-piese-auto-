@@ -1,5 +1,4 @@
 import PiesaCard from "./PiesaCard.jsx";
-import styles from "./PiesaList.module.css";
 
 export default function PiesaList({ piese, onToggle, onDelete }) {
   if (piese.length === 0) {
@@ -11,7 +10,7 @@ export default function PiesaList({ piese, onToggle, onDelete }) {
   }
 
   return (
-    <ul className={styles.list}>
+    <ul className="item-list">
       {piese.map((piesa) => (
         <PiesaCard
           key={piesa.id}
