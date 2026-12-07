@@ -104,6 +104,8 @@ Lista este desenată integral din date, prin două componente React:
 - [x] Etapa 6: Încărcarea datelor de la un mock API
 - [x] Etapa 7: Formular și validare
 - [x] Etapa 8: Rutare și pagină de detaliu
+- [x] Etapa 9: Backend propriu (Node.js și Express)
+- [ ] Etapa 10: Bază de date MariaDB și CRUD complet
 
 ### Tabel de verificare - Etapa 4
 | ID | Cerință | Unde se verifică | Cum se verifică |
@@ -200,4 +202,29 @@ Stilizarea globală a fost refactorizată în fișiere CSS Modules per component
 | S8-R9 | all data-testid attributes from table 8.2 present | frontend/src/ | querySelectorAll in console |
 | S8-R10 | README Stage 8 section + AI log | README.md, ai-log/etapa8.md | read |
 | S8-R11 | commit "Stage 8" pushed | link to the commit | commit history |
+
+---
+
+## Stage 9: own backend
+`json-server` a fost eliminat complet. API-ul este acum un server Express 5 propriu în folderul `backend/`, cu rute REST complete pentru `/piese`, validare pe server în `validation.js` (sincronizată cu `frontend/src/constants.js`), configurare CORS și tratare centralizată a erorilor. Datele sunt păstrate momentan în memorie și se resetează la repornirea serverului.
+
+### How to run
+```bash
+# Terminal 1 - Backend Express (port 3001)
+cd backend && npm install && npm run dev
+
+# Terminal 2 - Frontend React Vite (port 5173)
+cd frontend && npm install && npm run dev
+```
+
+### Tabel de verificare - Etapa 9
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | backend/package.json, backend/src/server.js | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | backend/src/routes/piese.js | curl requests to /piese |
+| S9-R3 | invalid data returns 400 with a clear message | backend/src/validation.js | POST with empty title |
+| S9-R4 | React app works with json-server removed | frontend/package.json, frontend/src/api.js | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | backend/src/app.js | open console |
+| S9-R6 | README Stage 9 section + AI log | README.md, ai-log/etapa-09.md | read |
+| S9-R7 | commit "Stage 9" pushed | link to the commit | commit history |
 
