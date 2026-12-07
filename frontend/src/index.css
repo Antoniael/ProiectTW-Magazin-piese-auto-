@@ -524,13 +524,13 @@ body {
    5. Conținut Principal & Catalog Produse
    ========================================================= */
 .container {
-  max-width: 1200px;
+  max-width: 1340px;
   width: 100%;
-  margin: 36px auto;
+  margin: 32px auto;
   padding: 0 20px;
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: 350px 1fr;
   gap: 24px;
   align-items: start;
 }
@@ -1196,5 +1196,333 @@ body {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* =========================================================
+   11. Etapa 10: Categorie produs, checkbox editare & anulare
+   ========================================================= */
+.part-category {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--bg);
+}
+
+.item-form .checkbox-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.item-form .checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-dark);
+  cursor: pointer;
+}
+
+.btn-cancel {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-cancel:hover {
+  background: var(--accent-soft);
+}
+
+/* =========================================================
+   12. Lila Modern Dashboard: Grid 2 coloane, Carduri & Paginare
+   ========================================================= */
+@media (min-width: 901px) {
+  .panel-sticky {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1120px) {
+  .item-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.item-card-grid {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  height: 100%;
+}
+
+.card-top-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.card-top-meta .card-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+}
+
+.card-top-meta .part-icon {
+  font-size: 1.5rem;
+}
+
+.card-badges {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-badges .card-header-row {
+  margin-bottom: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.item-card-grid .card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.item-card-grid .part-title {
+  font-size: 1.06rem;
+  line-height: 1.35;
+}
+
+.item-card-grid .card-actions {
+  width: 100%;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pagination-bar {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pagination-info {
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pagination-page {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+/* =========================================================
+   13. KPI Dashboard, Sortare, Stoc redus, Vehicul & Print
+   ========================================================= */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 700px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kpi-card {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-btn {
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.kpi-btn:hover {
+  border-color: var(--accent-dark);
+  transform: translateY(-1px);
+}
+
+.kpi-active {
+  border: 2px solid var(--accent-dark);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.kpi-label {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.kpi-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.kpi-success {
+  color: #10b981;
+}
+
+.kpi-warning {
+  color: #d97706;
+}
+
+.kpi-danger {
+  color: #ef4444;
+}
+
+.stock-low-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #f59e0b;
+}
+
+.vehicle-active-banner {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-left: 4px solid var(--accent-dark);
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.sort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.sort-select {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.sort-select:focus {
+  border-color: var(--accent);
+}
+
+.stock-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.stock-filter-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-dark);
+  cursor: pointer;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .container {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .printable-invoice {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
+
+
+
 
 

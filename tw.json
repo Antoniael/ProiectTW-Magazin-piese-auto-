@@ -2,5 +2,6 @@
   "resource": "piese",
   "title": "titlu",
   "done": "inStoc",
-  "sample": { "tip": "motor" }
+  "sample": { "tip": "motor", "categorie_id": 1 },
+  "categories": "categorii"
 }

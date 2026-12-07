@@ -105,7 +105,8 @@ Lista este desenată integral din date, prin două componente React:
 - [x] Etapa 7: Formular și validare
 - [x] Etapa 8: Rutare și pagină de detaliu
 - [x] Etapa 9: Backend propriu (Node.js și Express)
-- [ ] Etapa 10: Bază de date MariaDB și CRUD complet
+- [x] Etapa 10: Bază de date MariaDB și CRUD complet
+- [ ] Etapa 11: Autentificare cu JWT
 
 ### Tabel de verificare - Etapa 4
 | ID | Cerință | Unde se verifică | Cum se verifică |
@@ -227,4 +228,40 @@ cd frontend && npm install && npm run dev
 | S9-R5 | no CORS errors in the browser console | backend/src/app.js | open console |
 | S9-R6 | README Stage 9 section + AI log | README.md, ai-log/etapa-09.md | read |
 | S9-R7 | commit "Stage 9" pushed | link to the commit | commit history |
+
+---
+
+## Stage 10: MariaDB and full CRUD
+MariaDB rulează în Docker Compose (`docker-compose.yml`). Datele sunt stocate persistent în trei tabele (`users`, `categorii`, `piese`) cu chei străine, interogări SQL parametrizate (`?`) și un `LEFT JOIN` care aduce numele categoriei la fiecare piesă. Editarea și ștergerea completă se pot realiza și din pagina de detaliu (`/piese/:id`).
+
+### Cum se pornește cu MariaDB
+```bash
+# 1. Copiază variabilele de mediu (o singură dată)
+cp .env.example .env
+cp backend/.env.example backend/.env
+
+# 2. Pornește baza de date MariaDB în Docker
+docker compose up -d
+
+# 3. Pornește backendul (Terminal 1)
+cd backend && npm install && npm run dev
+
+# 4. Pornește frontendul (Terminal 2)
+cd frontend && npm install && npm run dev
+```
+
+*(Pentru resetarea bazei la datele inițiale din `database/schema.sql`: `docker compose down -v` urmat de `docker compose up -d`)*
+
+### Tabel de verificare - Etapa 10
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S10-R1 | three tables with primary and foreign keys | database/schema.sql | read |
+| S10-R2 | data survives server and container restart | docker-compose.yml (volume) | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | backend/src/routes/piese.js (SELECT_PIESA) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | frontend/src/pages/PiesaDetaliuPage.jsx | try each |
+| S10-R5 | no SQL built from client values | backend/src/routes/piese.js (all queries use ?) | search for `${` in queries |
+| S10-R6 | .env not on GitHub, app user is not root | .gitignore, backend/.env.example | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | docker-compose.yml | run both |
+| S10-R8 | README Stage 10 section + AI log | README.md, ai-log/etapa-10.md | read |
+| S10-R9 | commit "Stage 10" pushed | link to the commit | commit history |
 

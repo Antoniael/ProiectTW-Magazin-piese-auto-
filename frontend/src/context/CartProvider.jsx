@@ -18,6 +18,7 @@ function incarcaCosInitial() {
 export default function CartProvider({ children }) {
   const [items, setItems] = useState(incarcaCosInitial);
   const [isOpen, setIsOpen] = useState(false);
+  const [orderVersion, setOrderVersion] = useState(0);
 
   useEffect(() => {
     try {
@@ -82,6 +83,10 @@ export default function CartProvider({ children }) {
     setIsOpen((prev) => !prev);
   }
 
+  function notifyOrderPlaced() {
+    setOrderVersion((v) => v + 1);
+  }
+
   const totalItems = items.reduce((sum, item) => sum + item.cantitate, 0);
   const totalPrice = items.reduce((sum, item) => sum + item.pret * item.cantitate, 0);
 
@@ -90,6 +95,7 @@ export default function CartProvider({ children }) {
       value={{
         items,
         isOpen,
+        orderVersion,
         totalItems,
         totalPrice,
         addToCart,
@@ -99,6 +105,7 @@ export default function CartProvider({ children }) {
         openCart,
         closeCart,
         toggleCart,
+        notifyOrderPlaced,
       }}
     >
       {children}

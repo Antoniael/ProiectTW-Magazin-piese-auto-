@@ -1,0 +1,4 @@
+# Fișiere ignorate de Git
+node_modules
+dist
+.env

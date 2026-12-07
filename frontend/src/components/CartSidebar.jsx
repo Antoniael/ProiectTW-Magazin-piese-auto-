@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/cartContext.js";
-import { ICONS_TIP } from "../constants.js";
+import { createFactura, fetchClienti } from "../api.js";
 import styles from "./CartSidebar.module.css";
 
 export default function CartSidebar() {
+  const navigate = useNavigate();
   const {
     items,
     isOpen,
@@ -13,16 +15,24 @@ export default function CartSidebar() {
     updateQuantity,
     clearCart,
     closeCart,
+    notifyOrderPlaced,
   } = useCart();
 
+  const [clienti, setClienti] = useState([]);
+  const [clientIdSelectat, setClientIdSelectat] = useState("");
   const [nume, setNume] = useState("");
   const [telefon, setTelefon] = useState("");
-  const [adresa, setAdresa] = useState("");
+  const [email, setEmail] = useState("");
   const [eroare, setEroare] = useState("");
+  const [seTrimite, setSeTrimite] = useState(false);
   const [comandaConfirmata, setComandaConfirmata] = useState(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    fetchClienti()
+      .then((data) => setClienti(data))
+      .catch(() => {});
+
     function handleKeyDown(e) {
       if (e.key === "Escape") {
         setComandaConfirmata(null);
@@ -42,26 +52,52 @@ export default function CartSidebar() {
     closeCart();
   }
 
-  function handlePlaseazaComanda(e) {
+  async function handlePlaseazaComanda(e) {
     e.preventDefault();
-    if (!nume.trim() || !telefon.trim() || !adresa.trim()) {
-      setEroare("Te rugăm să completezi numele, telefonul și adresa de livrare.");
+    if (!clientIdSelectat && (!nume.trim() || !telefon.trim())) {
+      setEroare("Selectează un client existent sau completează numele și telefonul.");
       return;
     }
+
     setEroare("");
-    const numarComanda = `VYC-${Math.floor(1000 + Math.random() * 9000)}`;
-    setComandaConfirmata({
-      numar: numarComanda,
-      nume: nume.trim(),
-      telefon: telefon.trim(),
-      adresa: adresa.trim(),
-      total: totalPrice,
-      produse: totalItems,
-    });
-    clearCart();
-    setNume("");
-    setTelefon("");
-    setAdresa("");
+    setSeTrimite(true);
+    try {
+      const payload = {
+        produse: items.map((item) => ({
+          id_produs: item.id,
+          cantitate: item.cantitate,
+        })),
+      };
+
+      if (clientIdSelectat) {
+        payload.id_client = Number(clientIdSelectat);
+      } else {
+        payload.client = {
+          nume: nume.trim(),
+          telefon: telefon.trim(),
+          email: email.trim() || null,
+        };
+      }
+
+      const factura = await createFactura(payload);
+      notifyOrderPlaced();
+      setComandaConfirmata({
+        numar: `FACTURA #${factura.id}`,
+        nume: factura.client_nume || nume.trim(),
+        telefon: factura.client_telefon || telefon.trim(),
+        total: factura.total,
+        produse: totalItems,
+      });
+      clearCart();
+      setClientIdSelectat("");
+      setNume("");
+      setTelefon("");
+      setEmail("");
+    } catch (err) {
+      setEroare(err.message);
+    } finally {
+      setSeTrimite(false);
+    }
   }
 
   return (
@@ -76,7 +112,7 @@ export default function CartSidebar() {
     >
       <aside className={styles.drawer}>
         <div className={styles.header}>
-          <h2>🛒 Coșul meu ({totalItems})</h2>
+          <h2>Coșul meu ({totalItems})</h2>
           <button
             type="button"
             className={styles.closeBtn}
@@ -84,28 +120,38 @@ export default function CartSidebar() {
             aria-label="Închide coșul"
             title="Închide coșul"
           >
-            ✕
+            &times;
           </button>
         </div>
 
         <div className={styles.body}>
           {comandaConfirmata && items.length === 0 ? (
             <div className={styles.successBox}>
-              <span className={styles.successIcon}>✅</span>
-              <h3>Comanda #{comandaConfirmata.numar} a fost plasată!</h3>
+              <h3>{comandaConfirmata.numar} emisă în baza de date</h3>
               <p style={{ margin: 0, fontSize: "0.92rem" }}>
-                Îți mulțumim pentru comandă. Coletele pleacă în 24-48h prin curier rapid.
+                Comanda a fost înregistrată în facturi, stocul produselor a fost actualizat, iar acțiunea a fost salvată în jurnal.
               </p>
               <div className={styles.successDetails}>
                 <div><strong>Client:</strong> {comandaConfirmata.nume}</div>
-                <div><strong>Telefon:</strong> {comandaConfirmata.telefon}</div>
-                <div><strong>Adresă:</strong> {comandaConfirmata.adresa}</div>
+                {comandaConfirmata.telefon && (
+                  <div><strong>Telefon:</strong> {comandaConfirmata.telefon}</div>
+                )}
                 <div><strong>Produse:</strong> {comandaConfirmata.produse} buc.</div>
-                <div><strong>Total de plată:</strong> {comandaConfirmata.total} RON</div>
+                <div><strong>Total factură:</strong> {comandaConfirmata.total} RON</div>
               </div>
               <button
                 type="button"
                 className="btn"
+                onClick={() => {
+                  handleClose();
+                  navigate("/facturi");
+                }}
+              >
+                Vezi în Facturi &amp; Comenzi
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
                 onClick={handleClose}
               >
                 Continuă cumpărăturile
@@ -113,9 +159,8 @@ export default function CartSidebar() {
             </div>
           ) : items.length === 0 ? (
             <div className={styles.empty}>
-              <span className={styles.emptyIcon}>🛒</span>
               <p style={{ margin: 0 }}>
-                Coșul tău de cumpărături este gol. Adaugă piese din catalog pentru a plasa o comandă!
+                Coșul tău de cumpărături este gol. Adaugă piese din catalog pentru a emite o factură.
               </p>
             </div>
           ) : (
@@ -125,9 +170,6 @@ export default function CartSidebar() {
                   <li key={item.id} className={styles.item}>
                     <div className={styles.itemTop}>
                       <div className={styles.itemInfo}>
-                        <span className={styles.itemIcon}>
-                          {ICONS_TIP[item.tip] || "🔧"}
-                        </span>
                         <div>
                           <h4 className={styles.itemTitle}>{item.titlu}</h4>
                           <span className={styles.itemPrice}>
@@ -142,7 +184,7 @@ export default function CartSidebar() {
                         title="Elimină din coș"
                         aria-label={`Elimină ${item.titlu} din coș`}
                       >
-                        🗑️
+                        Elimină
                       </button>
                     </div>
 
@@ -167,7 +209,7 @@ export default function CartSidebar() {
                         </button>
                       </div>
                       <span className={styles.subtotal}>
-                        {item.pret * item.cantitate} RON
+                        {(item.pret * item.cantitate).toFixed(2)} RON
                       </span>
                     </div>
                   </li>
@@ -177,63 +219,92 @@ export default function CartSidebar() {
               <div className={styles.summary}>
                 <div className={styles.summaryRow}>
                   <span>Produse ({totalItems} buc.)</span>
-                  <span>{totalPrice} RON</span>
+                  <span>{totalPrice.toFixed(2)} RON</span>
                 </div>
                 <div className={styles.summaryRow}>
                   <span>Transport curier (24-48h)</span>
                   <span style={{ color: "#10b981", fontWeight: 700 }}>Gratuit</span>
                 </div>
                 <div className={styles.totalRow}>
-                  <span>Total de plată</span>
-                  <span>{totalPrice} RON</span>
+                  <span>Total factură</span>
+                  <span>{Math.round(totalPrice)} RON</span>
                 </div>
               </div>
 
               <form className={styles.checkoutForm} onSubmit={handlePlaseazaComanda}>
-                <h3>📦 Date de livrare</h3>
+                <h3>Facturare &amp; Client</h3>
 
                 <label>
-                  Nume complet
-                  <input
-                    type="text"
-                    value={nume}
-                    onChange={(e) => setNume(e.target.value)}
-                    placeholder="Ex: Popescu Andrei"
-                  />
+                  Alege client existent (sau adaugă unul nou)
+                  <select
+                    value={clientIdSelectat}
+                    onChange={(e) => setClientIdSelectat(e.target.value)}
+                    style={{
+                      padding: "9px 12px",
+                      border: "1px solid var(--border)",
+                      borderRadius: "8px",
+                      background: "var(--bg)",
+                      color: "var(--text)",
+                      font: "inherit",
+                    }}
+                  >
+                    <option value="">-- Client nou --</option>
+                    {clienti.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        #{c.id} - {c.nume} {c.telefon ? `(${c.telefon})` : ""}
+                      </option>
+                    ))}
+                  </select>
                 </label>
 
-                <label>
-                  Număr de telefon
-                  <input
-                    type="tel"
-                    value={telefon}
-                    onChange={(e) => setTelefon(e.target.value)}
-                    placeholder="Ex: 0722 123 456"
-                  />
-                </label>
+                {!clientIdSelectat && (
+                  <>
+                    <label>
+                      Nume complet client
+                      <input
+                        type="text"
+                        value={nume}
+                        onChange={(e) => setNume(e.target.value)}
+                        placeholder="Ex: Popescu Andrei"
+                      />
+                    </label>
 
-                <label>
-                  Adresă livrare
-                  <input
-                    type="text"
-                    value={adresa}
-                    onChange={(e) => setAdresa(e.target.value)}
-                    placeholder="Ex: Str. Principala nr. 10, București"
-                  />
-                </label>
+                    <label>
+                      Număr de telefon
+                      <input
+                        type="tel"
+                        value={telefon}
+                        onChange={(e) => setTelefon(e.target.value)}
+                        placeholder="Ex: 0722 123 456"
+                      />
+                    </label>
+
+                    <label>
+                      Email (opțional)
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Ex: andrei@example.ro"
+                      />
+                    </label>
+                  </>
+                )}
 
                 {eroare && <p className="error" style={{ margin: 0 }}>{eroare}</p>}
 
                 <div className={styles.actions}>
-                  <button type="submit" className="btn">
-                    ✅ Plasează comanda ({totalPrice} RON)
+                  <button type="submit" className="btn" disabled={seTrimite}>
+                    {seTrimite
+                      ? "Se emite factura..."
+                      : `Emite factura (${Math.round(totalPrice)} RON)`}
                   </button>
                   <button
                     type="button"
                     className="btn btn-secondary"
                     onClick={clearCart}
                   >
-                    🗑️ Golește coșul
+                    Golește coșul
                   </button>
                 </div>
               </form>

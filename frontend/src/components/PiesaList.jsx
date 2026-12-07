@@ -10,7 +10,7 @@ export default function PiesaList({ piese, onToggle, onDelete }) {
   }
 
   return (
-    <ul className="item-list">
+    <ul className="item-list item-grid">
       {piese.map((piesa) => (
         <PiesaCard
           key={piesa.id}

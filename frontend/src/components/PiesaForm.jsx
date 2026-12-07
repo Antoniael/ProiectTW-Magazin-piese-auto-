@@ -2,12 +2,39 @@ import { useState } from "react";
 import { TIPURI } from "../constants.js";
 
 const TITLU_MAX = 100;
+const GOL = {
+  titlu: "",
+  tip: "motor",
+  categorie_id: null,
+  furnizor_id: null,
+  inStoc: true,
+  pret: "",
+  stocCantitate: "",
+};
 
-// Formular controlat: state-ul React este sursa de adevăr pentru câmpuri
-export default function PiesaForm({ onAdd }) {
-  const [titlu, setTitlu] = useState("");
-  const [tip, setTip] = useState("motor");
-  const [pret, setPret] = useState("");
+// Formular controlat și refolosibil: atât pentru adăugare, cât și pentru editare
+export default function PiesaForm({
+  categorii = [],
+  furnizori = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adaugă piesa",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [titlu, setTitlu] = useState(initial.titlu ?? "");
+  const [tip, setTip] = useState(initial.tip ?? "motor");
+  const [categorieId, setCategorieId] = useState(initial.categorie_id ?? null);
+  const [furnizorId, setFurnizorId] = useState(initial.furnizor_id ?? null);
+  const [inStoc, setInStoc] = useState(initial.inStoc ?? true);
+  const [pret, setPret] = useState(
+    initial.pret !== null && initial.pret !== undefined ? String(initial.pret) : ""
+  );
+  const [stocCantitate, setStocCantitate] = useState(
+    initial.stocCantitate !== null && initial.stocCantitate !== undefined
+      ? String(initial.stocCantitate)
+      : ""
+  );
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -19,6 +46,12 @@ export default function PiesaForm({ onAdd }) {
     }
     if (pret !== "" && (Number.isNaN(Number(pret)) || Number(pret) <= 0)) {
       return "Prețul trebuie să fie un număr pozitiv.";
+    }
+    if (
+      stocCantitate !== "" &&
+      (!Number.isInteger(Number(stocCantitate)) || Number(stocCantitate) < 0)
+    ) {
+      return "Cantitatea în stoc trebuie să fie un număr întreg >= 0.";
     }
     return "";
   }
@@ -33,14 +66,34 @@ export default function PiesaForm({ onAdd }) {
     setEroare("");
     setTrimite(true);
     try {
-      const payload = { titlu: titlu.trim(), tip, inStoc: true };
+      const payload = {
+        titlu: titlu.trim(),
+        tip,
+        categorie_id: categorieId,
+        furnizor_id: furnizorId,
+        inStoc,
+      };
       if (pret !== "") {
         payload.pret = Number(pret);
+      } else if (!resetDupaSalvare) {
+        payload.pret = null;
       }
-      await onAdd(payload);
-      setTitlu("");
-      setTip("motor");
-      setPret("");
+      if (stocCantitate !== "") {
+        const cant = Number(stocCantitate);
+        payload.stocCantitate = cant;
+        payload.inStoc = cant > 0;
+      }
+
+      await onSubmit(payload);
+      if (resetDupaSalvare) {
+        setTitlu(GOL.titlu);
+        setTip(GOL.tip);
+        setCategorieId(GOL.categorie_id);
+        setFurnizorId(GOL.furnizor_id);
+        setInStoc(GOL.inStoc);
+        setPret(GOL.pret);
+        setStocCantitate(GOL.stocCantitate);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -64,7 +117,7 @@ export default function PiesaForm({ onAdd }) {
       </label>
 
       <label>
-        Categorie / Tip
+        Sistem / Tip
         <select
           value={tip}
           onChange={(e) => setTip(e.target.value)}
@@ -79,6 +132,42 @@ export default function PiesaForm({ onAdd }) {
       </label>
 
       <label>
+        Categorie produs
+        {/* valorile din select sunt text; se convertesc înapoi în număr sau null */}
+        <select
+          value={categorieId ?? ""}
+          onChange={(e) =>
+            setCategorieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-categorie_id"
+        >
+          <option value="">Fără categorie</option>
+          {categorii.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label>
+        Furnizor
+        <select
+          value={furnizorId ?? ""}
+          onChange={(e) =>
+            setFurnizorId(e.target.value === "" ? null : Number(e.target.value))
+          }
+        >
+          <option value="">Fără furnizor</option>
+          {furnizori.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label>
         Preț (RON) — opțional
         <input
           type="number"
@@ -86,9 +175,33 @@ export default function PiesaForm({ onAdd }) {
           step="1"
           value={pret}
           onChange={(e) => setPret(e.target.value)}
-          placeholder="Ex: 195 (implicit auto)"
+          placeholder="Ex: 195 (implicit 150)"
         />
       </label>
+
+      <label>
+        Cantitate în stoc (buc.) — opțional
+        <input
+          type="number"
+          min="0"
+          step="1"
+          value={stocCantitate}
+          onChange={(e) => setStocCantitate(e.target.value)}
+          placeholder="Ex: 10 (implicit 10)"
+        />
+      </label>
+
+      {arataStatus && (
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={inStoc}
+            onChange={(e) => setInStoc(e.target.checked)}
+            data-testid="form-inStoc"
+          />
+          <span>În stoc (disponibil pentru livrare)</span>
+        </label>
+      )}
 
       {eroare && (
         <p className="error" data-testid="form-error">
@@ -102,7 +215,7 @@ export default function PiesaForm({ onAdd }) {
         disabled={trimite}
         data-testid="form-submit"
       >
-        {trimite ? "Se salvează..." : "Adaugă piesa"}
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );

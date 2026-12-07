@@ -39,3 +39,39 @@ export function updatePiesa(id, changes) {
 export function deletePiesa(id) {
   return request(`/piese/${id}`, { method: "DELETE" });
 }
+
+export function fetchCategorii() {
+  return request("/categorii");
+}
+
+export function fetchFurnizori() {
+  return request("/furnizori");
+}
+
+export function createFurnizor(furnizor) {
+  return request("/furnizori", { method: "POST", body: JSON.stringify(furnizor) });
+}
+
+export function fetchClienti() {
+  return request("/clienti");
+}
+
+export function createClient(client) {
+  return request("/clienti", { method: "POST", body: JSON.stringify(client) });
+}
+
+export function fetchFacturi() {
+  return request("/facturi");
+}
+
+export function fetchFactura(id) {
+  return request(`/facturi/${id}`);
+}
+
+export function createFactura(payload) {
+  return request("/facturi", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function fetchLog() {
+  return request("/log");
+}

@@ -26,14 +26,20 @@ export default function Layout() {
   return (
     <div className="site-wrapper">
       {/* 1. Bara superioară: Navigare și comutator temă */}
-      <div className="top-bar">
+      <div className="top-bar no-print">
         <div className="top-bar-inner">
           <nav className="top-nav" data-testid="nav">
             <NavLink to="/" end className={navClass}>
-              ⚙️ Catalog piese
+              Catalog piese
+            </NavLink>
+            <NavLink to="/facturi" className={navClass}>
+              Facturi &amp; Comenzi
+            </NavLink>
+            <NavLink to="/parteneri" className={navClass}>
+              Clienți &amp; Furnizori
             </NavLink>
             <NavLink to="/despre" className={navClass}>
-              ℹ️ Despre magazin
+              Despre magazin
             </NavLink>
             <button
               type="button"
@@ -41,7 +47,7 @@ export default function Layout() {
               onClick={toggleCart}
               style={{ border: "none", cursor: "pointer", fontFamily: "inherit" }}
             >
-              🛒 Coș ({totalItems})
+              Coș ({totalItems})
             </button>
           </nav>
 
@@ -52,21 +58,20 @@ export default function Layout() {
               aria-pressed={tema === "dark"}
               title="Schimbă tema între Mod Luminos și Mod Întunecat"
             >
-              {tema === "dark" ? "☀️ Mod luminos" : "🌙 Mod întunecat"}
+              {tema === "dark" ? "Mod luminos" : "Mod întunecat"}
             </button>
           </div>
         </div>
       </div>
 
       {/* 2. Antetul principal: Logo VYC PROD și Coșul meu */}
-      <header className="app-header">
+      <header className="app-header no-print">
         <div className="header-container">
           <div className="header-brand">
             <Link to="/" className="brand-logo" style={{ textDecoration: "none", color: "inherit" }}>
-              <span className="brand-icon">⚙️</span>
               <div className="brand-text">
                 <h1>VYC PROD</h1>
-                <span className="brand-tagline">Magazin Piese Auto & Accesorii</span>
+                <span className="brand-tagline">Magazin Piese Auto &amp; Accesorii</span>
               </div>
             </Link>
           </div>
@@ -79,7 +84,6 @@ export default function Layout() {
               style={{ cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}
               title="Deschide coșul de cumpărături"
             >
-              <span className="cart-icon">🛒</span>
               <div className="cart-details">
                 <span className="cart-label">Coșul meu</span>
                 <span className="cart-count">
@@ -100,7 +104,7 @@ export default function Layout() {
       <CartSidebar />
 
       {/* 5. Subsol */}
-      <footer className="app-footer">
+      <footer className="app-footer no-print">
         <p>Proiect Tehnologii Web &copy; 2026 - Magazin Piese Auto VYC PROD</p>
       </footer>
     </div>
