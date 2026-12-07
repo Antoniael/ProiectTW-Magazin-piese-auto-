@@ -4,8 +4,12 @@ import { parseId, valideazaPiesa } from "../validation.js";
 
 const router = Router();
 
-// JOIN cu categorii și furnizori pe schema existentă (inventory_system)
-const SELECT_PIESA = `
+// Regula de proprietate: fiecare interogare filtrează după req.user.id,
+// adică după id-ul din token, niciodată după un user_id trimis de client.
+
+const isLegacySchema = () => process.env.DB_NAME === "inventory_system";
+
+const SELECT_LEGACY = `
   SELECT p.id_produs AS id,
          p.denumire AS titlu,
          p.stoc AS stocCantitate,
@@ -21,7 +25,14 @@ const SELECT_PIESA = `
   LEFT JOIN furnizori f ON f.id_furnizor = p.id_furnizor
 `;
 
-// Deduce categoria vizuală (motor, franare, suspensie, caroserie) din nume/categorie
+const SELECT_STANDARD = `
+  SELECT p.id, p.titlu, p.inStoc, p.tip, p.pret, p.categorie_id,
+         c.nume AS categorie_nume, p.created_at
+  FROM piese p
+  LEFT JOIN categorii c ON c.id = p.categorie_id
+`;
+
+// Deduce categoria vizuală (motor, franare, suspensie, caroserie) pentru schema legacy
 function deduceTip(row) {
   const text = `${row.categorie_nume ?? ""} ${row.titlu ?? ""}`.toLowerCase();
   if (text.includes("frân") || text.includes("fran")) return "franare";
@@ -38,6 +49,14 @@ function deduceTip(row) {
 }
 
 function mapPiesa(row) {
+  if (!isLegacySchema()) {
+    return {
+      ...row,
+      inStoc: Boolean(row.inStoc),
+      pret: row.pret !== null && row.pret !== undefined ? Number(row.pret) : null,
+      stocCantitate: row.inStoc ? 1 : 0,
+    };
+  }
   return {
     id: row.id,
     titlu: row.titlu,
@@ -53,8 +72,11 @@ function mapPiesa(row) {
   };
 }
 
-async function getPiesa(id) {
-  const [rows] = await pool.query(`${SELECT_PIESA} WHERE p.id_produs = ?`, [id]);
+async function getPiesa(id, userId) {
+  const sql = isLegacySchema()
+    ? `${SELECT_LEGACY} WHERE p.id_produs = ? AND p.user_id = ?`
+    : `${SELECT_STANDARD} WHERE p.id = ? AND p.user_id = ?`;
+  const [rows] = await pool.query(sql, [id, userId]);
   return rows.length ? mapPiesa(rows[0]) : null;
 }
 
@@ -65,7 +87,7 @@ async function loadPiesa(req, res) {
     res.status(400).json({ error: "Id invalid" });
     return null;
   }
-  const piesa = await getPiesa(id);
+  const piesa = await getPiesa(id, req.user.id);
   if (!piesa) {
     res.status(404).json({ error: "Piesa nu există" });
     return null;
@@ -75,9 +97,10 @@ async function loadPiesa(req, res) {
 
 // GET /piese
 router.get("/", async (req, res) => {
-  const [rows] = await pool.query(
-    `${SELECT_PIESA} ORDER BY p.id_produs DESC`
-  );
+  const sql = isLegacySchema()
+    ? `${SELECT_LEGACY} WHERE p.user_id = ? ORDER BY p.id_produs DESC`
+    : `${SELECT_STANDARD} WHERE p.user_id = ? ORDER BY p.inStoc DESC, p.created_at DESC, p.id DESC`;
+  const [rows] = await pool.query(sql, [req.user.id]);
   res.json(rows.map(mapPiesa));
 });
 
@@ -94,6 +117,15 @@ router.post("/", async (req, res) => {
     return res.status(400).json({ error: erori.join("; ") });
   }
 
+  if (!isLegacySchema()) {
+    const [result] = await pool.query(
+      `INSERT INTO piese (user_id, categorie_id, titlu, inStoc, tip, pret)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [req.user.id, date.categorie_id, date.titlu, date.inStoc, date.tip, date.pret]
+    );
+    return res.status(201).json(await getPiesa(result.insertId, req.user.id));
+  }
+
   const pret = date.pret ?? 150.0;
   const stoc =
     date.stocCantitate !== undefined
@@ -105,11 +137,11 @@ router.post("/", async (req, res) => {
 
   // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
   const [result] = await pool.query(
-    `INSERT INTO produse (id_furnizor, id_categorie, denumire, pret, stoc, descriere)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [date.furnizor_id, date.categorie_id, date.titlu, pret, stoc, descriere]
+    `INSERT INTO produse (user_id, id_furnizor, id_categorie, denumire, pret, stoc, descriere)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [req.user.id, date.furnizor_id, date.categorie_id, date.titlu, pret, stoc, descriere]
   );
-  res.status(201).json(await getPiesa(result.insertId));
+  res.status(201).json(await getPiesa(result.insertId, req.user.id));
 });
 
 // PATCH /piese/:id (modificare parțială)
@@ -120,6 +152,21 @@ router.patch("/:id", async (req, res) => {
   const { erori, date } = valideazaPiesa(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
+  }
+
+  if (!isLegacySchema()) {
+    const coloane = Object.keys(date).filter((k) =>
+      ["titlu", "tip", "inStoc", "pret", "categorie_id"].includes(k)
+    );
+    if (coloane.length === 0) {
+      return res.status(400).json({ error: "Nimic de actualizat" });
+    }
+    const set = coloane.map((col) => `${col} = ?`).join(", ");
+    await pool.query(
+      `UPDATE piese SET ${set} WHERE id = ? AND user_id = ?`,
+      [...coloane.map((col) => date[col]), piesa.id, req.user.id]
+    );
+    return res.json(await getPiesa(piesa.id, req.user.id));
   }
 
   const coloane = [];
@@ -158,17 +205,20 @@ router.patch("/:id", async (req, res) => {
   }
 
   await pool.query(
-    `UPDATE produse SET ${coloane.join(", ")} WHERE id_produs = ?`,
-    [...valori, piesa.id]
+    `UPDATE produse SET ${coloane.join(", ")} WHERE id_produs = ? AND user_id = ?`,
+    [...valori, piesa.id, req.user.id]
   );
-  res.json(await getPiesa(piesa.id));
+  res.json(await getPiesa(piesa.id, req.user.id));
 });
 
 // DELETE /piese/:id
 router.delete("/:id", async (req, res) => {
   const piesa = await loadPiesa(req, res);
   if (!piesa) return;
-  await pool.query("DELETE FROM produse WHERE id_produs = ?", [piesa.id]);
+  const sql = isLegacySchema()
+    ? "DELETE FROM produse WHERE id_produs = ? AND user_id = ?"
+    : "DELETE FROM piese WHERE id = ? AND user_id = ?";
+  await pool.query(sql, [piesa.id, req.user.id]);
   res.status(204).end();
 });
 

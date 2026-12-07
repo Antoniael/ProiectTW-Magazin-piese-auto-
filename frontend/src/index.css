@@ -3,29 +3,28 @@
 }
 
 :root {
-  /* Paleta principală - Stil Lila & Modern E-Commerce (Mod Luminos mai deschis și mai cald) */
-  --bg: #fcf8fc;
+  /* Paleta principală - Lila Pastel + Rose Berry */
+  --bg: #fdf4ff;
   --card: #ffffff;
-  --text: #2d2640;
-  --muted: #8e7a8e;
-  --accent: #d4a9dc;        /* Nuanță lila mai deschisă și plăcută */
-  --accent-dark: #8c5798;
-  --accent-soft: #fbf5fc;
-  --accent-border: #ebd5ef;
-  --border: #e6d8e8;
-  
-  /* Tonuri de mov mai deschise pentru modul luminos pentru a reduce contrastul agresiv */
-  --topbar-bg: #483567;
-  --header-bg: #5c4384;
-  --nav-bg: #6e529b;
-  --hero-bg: linear-gradient(135deg, #58407f 0%, #7557a6 100%);
+  --text: #2e1065;
+  --muted: #7e6b8f;
+  --accent: #d8b4fe;
+  --accent-dark: #7e22ce;
+  --accent-soft: #faf5ff;
+  --accent-border: #e9d5ff;
+  --border: #ede9fe;
+
+  --topbar-bg: #ffffff;
+  --header-bg: #581c87;
+  --nav-bg: #6b21a8;
+  --hero-bg: linear-gradient(135deg, #581c87 0%, #7e22ce 100%);
   --header-text: #ffffff;
-  
-  --shadow: 0 4px 20px rgba(110, 82, 155, 0.08);
-  --shadow-hover: 0 8px 26px rgba(110, 82, 155, 0.15);
+
+  --shadow: 0 4px 20px rgba(126, 34, 206, 0.06);
+  --shadow-hover: 0 8px 26px rgba(126, 34, 206, 0.12);
 
   /* Categorii de piese auto */
-  --badge-franare: #b052b3;
+  --badge-franare: #be185d;
   --badge-motor: #2563eb;
   --badge-suspensie: #059669;
   --badge-caroserie: #d97706;
@@ -34,31 +33,39 @@
   --error-bg: #fdf2f2;
   --error-border: #fca5a5;
   --error-text: #b91c1c;
+
+  /* Contrast Rose Berry (acțiuni comerciale, coș, prețuri) */
+  --contrast: #db2777;
+  --contrast-hover: #be185d;
+  --contrast-text: #ffffff;
+  --contrast-dark-text: #be185d;
+  --contrast-soft: #fdf2f8;
+  --contrast-border: #fbcfe8;
 }
 
 /* Suport Tema Întunecată (Dark Mode) - automată prin preferința sistemului */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #110c1d;
-    --card: #1c152d;
-    --text: #f3e8ff;
-    --muted: #a78bfa;
-    --accent: #d8b4e2;
-    --accent-dark: #c084fc;
-    --accent-soft: #271c3c;
-    --accent-border: #442f63;
-    --border: #382758;
+    --bg: #120a1c;
+    --card: #1d132b;
+    --text: #faf5ff;
+    --muted: #c4b5fd;
+    --accent: #c084fc;
+    --accent-dark: #a855f7;
+    --accent-soft: #28193d;
+    --accent-border: #4c2d73;
+    --border: #382352;
 
-    --topbar-bg: #0c0814;
-    --header-bg: #150f24;
-    --nav-bg: #1d1430;
+    --topbar-bg: #170e24;
+    --header-bg: #170e24;
+    --nav-bg: #1f1330;
     --hero-bg: linear-gradient(135deg, #1d152a 0%, #2e1c40 100%);
     --header-text: #ffffff;
 
     --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     --shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.6);
 
-    --badge-franare: #c084fc;
+    --badge-franare: #f472b6;
     --badge-motor: #60a5fa;
     --badge-suspensie: #34d399;
     --badge-caroserie: #fbbf24;
@@ -66,31 +73,38 @@
     --error-bg: #37171d;
     --error-border: #7f1d1d;
     --error-text: #fca5a5;
+
+    --contrast: #f472b6;
+    --contrast-hover: #f9a8d4;
+    --contrast-text: #500724;
+    --contrast-dark-text: #f9a8d4;
+    --contrast-soft: rgba(244, 114, 182, 0.15);
+    --contrast-border: rgba(244, 114, 182, 0.35);
   }
 }
 
 /* Tema Întunecată setată manual */
 :root[data-theme="dark"] {
-  --bg: #110c1d;
-  --card: #1c152d;
-  --text: #f3e8ff;
-  --muted: #a78bfa;
-  --accent: #d8b4e2;
-  --accent-dark: #c084fc;
-  --accent-soft: #271c3c;
-  --accent-border: #442f63;
-  --border: #382758;
+  --bg: #120a1c;
+  --card: #1d132b;
+  --text: #faf5ff;
+  --muted: #c4b5fd;
+  --accent: #c084fc;
+  --accent-dark: #a855f7;
+  --accent-soft: #28193d;
+  --accent-border: #4c2d73;
+  --border: #382352;
 
-  --topbar-bg: #0c0814;
-  --header-bg: #150f24;
-  --nav-bg: #1d1430;
+  --topbar-bg: #170e24;
+  --header-bg: #170e24;
+  --nav-bg: #1f1330;
   --hero-bg: linear-gradient(135deg, #1d152a 0%, #2e1c40 100%);
   --header-text: #ffffff;
 
   --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
   --shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.6);
 
-  --badge-franare: #c084fc;
+  --badge-franare: #f472b6;
   --badge-motor: #60a5fa;
   --badge-suspensie: #34d399;
   --badge-caroserie: #fbbf24;
@@ -98,30 +112,37 @@
   --error-bg: #37171d;
   --error-border: #7f1d1d;
   --error-text: #fca5a5;
+
+  --contrast: #f472b6;
+  --contrast-hover: #f9a8d4;
+  --contrast-text: #500724;
+  --contrast-dark-text: #f9a8d4;
+  --contrast-soft: rgba(244, 114, 182, 0.15);
+  --contrast-border: rgba(244, 114, 182, 0.35);
 }
 
 /* Tema Luminoasă setată manual */
 :root[data-theme="light"] {
-  --bg: #fcf8fc;
+  --bg: #fdf4ff;
   --card: #ffffff;
-  --text: #2d2640;
-  --muted: #8e7a8e;
-  --accent: #d4a9dc;
-  --accent-dark: #8c5798;
-  --accent-soft: #fbf5fc;
-  --accent-border: #ebd5ef;
-  --border: #e6d8e8;
+  --text: #2e1065;
+  --muted: #7e6b8f;
+  --accent: #d8b4fe;
+  --accent-dark: #7e22ce;
+  --accent-soft: #faf5ff;
+  --accent-border: #e9d5ff;
+  --border: #ede9fe;
 
-  --topbar-bg: #483567;
-  --header-bg: #5c4384;
-  --nav-bg: #6e529b;
-  --hero-bg: linear-gradient(135deg, #58407f 0%, #7557a6 100%);
+  --topbar-bg: #ffffff;
+  --header-bg: #581c87;
+  --nav-bg: #6b21a8;
+  --hero-bg: linear-gradient(135deg, #581c87 0%, #7e22ce 100%);
   --header-text: #ffffff;
 
-  --shadow: 0 4px 20px rgba(110, 82, 155, 0.08);
-  --shadow-hover: 0 8px 26px rgba(110, 82, 155, 0.15);
+  --shadow: 0 4px 20px rgba(126, 34, 206, 0.06);
+  --shadow-hover: 0 8px 26px rgba(126, 34, 206, 0.12);
 
-  --badge-franare: #b052b3;
+  --badge-franare: #be185d;
   --badge-motor: #2563eb;
   --badge-suspensie: #059669;
   --badge-caroserie: #d97706;
@@ -129,6 +150,13 @@
   --error-bg: #fdf2f2;
   --error-border: #fca5a5;
   --error-text: #b91c1c;
+
+  --contrast: #db2777;
+  --contrast-hover: #be185d;
+  --contrast-text: #ffffff;
+  --contrast-dark-text: #be185d;
+  --contrast-soft: #fdf2f8;
+  --contrast-border: #fbcfe8;
 }
 
 body {
@@ -340,11 +368,13 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--contrast);
+  border: 1px solid transparent;
   padding: 10px 18px;
   border-radius: 10px;
-  color: #ffffff;
+  color: var(--contrast-text);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+  transition: all 0.2s ease;
 }
 
 .cart-icon {
@@ -357,19 +387,23 @@ body {
 }
 
 .cart-label {
-  font-size: 0.74rem;
-  color: #f3e8f8;
+  font-size: 0.72rem;
+  color: var(--contrast-text);
+  opacity: 0.9;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  font-weight: 700;
 }
 
 .cart-count {
   font-size: 0.95rem;
-  color: #ffffff;
+  color: var(--contrast-text);
+  font-weight: 600;
 }
 
 .cart-count strong {
-  color: var(--accent);
+  color: var(--contrast-text);
+  font-weight: 800;
 }
 
 /* =========================================================
@@ -377,7 +411,7 @@ body {
    ========================================================= */
 .cat-nav {
   background-color: var(--nav-bg);
-  border-bottom: 2px solid var(--accent);
+  border-bottom: 2px solid var(--contrast);
   transition: background-color 0.25s ease;
 }
 
@@ -418,17 +452,17 @@ body {
 .hero-banner {
   background: var(--hero-bg);
   color: #ffffff;
-  padding: 44px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   transition: background 0.25s ease;
 }
 
 .hero-container {
-  max-width: 1200px;
+  max-width: 1340px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 36px;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 24px;
   align-items: center;
 }
 
@@ -437,27 +471,27 @@ body {
   background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: #ffffff;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: 20px;
   text-transform: uppercase;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   letter-spacing: 0.5px;
 }
 
 .hero-text h2 {
-  font-size: 2.3rem;
+  font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.2;
-  margin: 0 0 14px 0;
+  margin: 0 0 8px 0;
   color: #ffffff;
 }
 
 .hero-text p {
   color: #f1e4f6;
-  font-size: 1.05rem;
-  line-height: 1.6;
+  font-size: 0.95rem;
+  line-height: 1.5;
   margin: 0;
 }
 
@@ -465,15 +499,15 @@ body {
   background-color: var(--card);
   color: var(--text);
   border-radius: 14px;
-  padding: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  padding: 16px 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   border: 1px solid var(--border);
 }
 
 .configurator-title {
-  font-size: 1.1rem;
+  font-size: 0.96rem;
   font-weight: 700;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -481,18 +515,24 @@ body {
 }
 
 .configurator-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .configurator-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .configurator-grid select {
-  padding: 11px 14px;
+  padding: 9px 12px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background-color: var(--bg);
   color: var(--text);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   outline: none;
   cursor: pointer;
   transition: border-color 0.2s ease;
@@ -1154,26 +1194,36 @@ body {
    10. Coș de cumpărături & Prețuri pe card
    ========================================================= */
 .cart-widget:hover {
-  background: rgba(255, 255, 255, 0.24);
-  border-color: var(--accent);
+  background: var(--contrast-hover);
   transform: translateY(-1px);
-  transition: all 0.2s ease;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+}
+
+.btn-contrast {
+  background-color: var(--contrast);
+  color: var(--contrast-text);
+}
+
+.btn-contrast:hover:not(:disabled) {
+  background-color: var(--contrast-hover);
+  color: var(--contrast-text);
 }
 
 .part-price {
   font-size: 0.84rem;
   font-weight: 800;
-  color: var(--accent-dark);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  padding: 2px 10px;
+  color: var(--contrast-dark-text);
+  background: var(--contrast-soft);
+  border: 1px solid var(--contrast-border);
+  padding: 3px 10px;
   border-radius: 12px;
+  white-space: nowrap;
 }
 
 .btn-add-cart {
-  border: 1px solid var(--accent-dark);
-  background-color: var(--accent);
-  color: #2d2640;
+  border: 1px solid transparent;
+  background-color: var(--contrast);
+  color: var(--contrast-text);
   border-radius: 8px;
   padding: 7px 14px;
   font: inherit;
@@ -1187,9 +1237,57 @@ body {
 }
 
 .btn-add-cart:hover:not(:disabled) {
-  background-color: var(--accent-dark);
-  color: #ffffff;
+  background-color: var(--contrast-hover);
+  color: var(--contrast-text);
   transform: translateY(-1px);
+}
+
+.part-code-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  text-align: left;
+  width: fit-content;
+  transition: color 0.15s ease;
+}
+
+.part-code-btn:hover {
+  color: var(--contrast-dark-text);
+  text-decoration: underline;
+}
+
+.stock-meter {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.stock-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.meter-ok {
+  background: var(--contrast);
+}
+
+.meter-low {
+  background: #f59e0b;
+}
+
+.meter-empty {
+  background: transparent;
 }
 
 .btn-add-cart:disabled {
@@ -1521,6 +1619,446 @@ body {
     padding: 0 !important;
   }
 }
+
+/* =========================================================
+   14. Modern Web Guidance: Color-scheme, Tabel Responsive & Toasts
+   ========================================================= */
+:root {
+  color-scheme: light dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+.view-toggle-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.view-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-btn.active {
+  background: var(--accent);
+  color: #2d2640;
+  font-weight: 700;
+}
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(640px, 75vh);
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.parts-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+  --label-2: "Sistem / Categorie";
+  --label-3: "Preț";
+  --label-4: "Stoc";
+  --label-5: "Acțiuni";
+}
+
+.parts-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--accent-soft);
+}
+
+.parts-table th,
+.parts-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.parts-table thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.parts-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--card);
+  z-index: 1;
+  font-weight: 700;
+}
+
+.parts-table tbody tr:hover th,
+.parts-table tbody tr:hover td {
+  background: var(--accent-soft);
+}
+
+.table-row-done th,
+.table-row-done td {
+  opacity: 0.65;
+}
+
+.table-row-done .table-title-link {
+  text-decoration: line-through;
+}
+
+.table-title-link {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.table-title-link:hover {
+  color: var(--accent-dark);
+  text-decoration: underline;
+}
+
+.table-stock-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.table-stock-cell input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-dark);
+}
+
+@container (width < 600px) {
+  .parts-table,
+  .parts-table thead,
+  .parts-table tbody,
+  .parts-table tr,
+  .parts-table th,
+  .parts-table td {
+    display: block;
+  }
+
+  .parts-table thead {
+    display: none;
+  }
+
+  .parts-table tr {
+    margin-block-end: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .parts-table tbody th {
+    position: static;
+    background: var(--accent-soft);
+  }
+
+  .parts-table td:nth-child(2)::before {
+    content: var(--label-2) ": ";
+    font-weight: 700;
+    color: var(--muted);
+    display: block;
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+  }
+  .parts-table td:nth-child(3)::before {
+    content: var(--label-3) ": ";
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 6px;
+  }
+  .parts-table td:nth-child(4)::before {
+    content: var(--label-4) ": ";
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 6px;
+  }
+}
+
+/* Toast Notifications */
+.toast-region {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 40px));
+}
+
+.toast-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent-dark);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+  font-size: 0.9rem;
+  font-weight: 600;
+  animation: toastIn 0.22s ease;
+}
+
+.toast-success {
+  border-left-color: #10b981;
+}
+
+.toast-close {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.toast-close:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-item {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   15. Antet Minimalist & Bară Aerisită (Varianta D)
+   ========================================================= */
+.minimal-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 14px rgba(126, 34, 206, 0.06);
+}
+
+.minimal-header-inner {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.minimal-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.minimal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.minimal-brand-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+.minimal-brand-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent-border);
+}
+
+.minimal-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.minimal-nav-link {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  transition: all 0.18s ease;
+}
+
+.minimal-nav-link:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.minimal-nav-link.active {
+  color: var(--contrast-dark-text);
+  background: var(--contrast-soft);
+  font-weight: 700;
+}
+
+.minimal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.minimal-user {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+  padding: 0 4px;
+}
+
+.btn-ghost-sm {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-ghost-sm:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.btn-sm {
+  padding: 7px 14px;
+  font-size: 0.84rem;
+}
+
+.top-toolbar-wrapper {
+  max-width: 1340px;
+  margin: 20px auto 0;
+  padding: 0 20px;
+}
+
+.compact-toolbar-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cat-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cat-pill {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.cat-pill:hover {
+  border-color: var(--accent-dark);
+}
+
+.cat-pill.active {
+  background: var(--contrast);
+  color: var(--contrast-text);
+  border-color: transparent;
+}
+
+.inline-configurator {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.inline-configurator select {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.inline-configurator select:focus {
+  border-color: var(--contrast);
+}
+
+
 
 
 

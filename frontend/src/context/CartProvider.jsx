@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { CartContext } from "./cartContext.js";
+import { useToast } from "./ToastContext.jsx";
 import { getPretPiesa } from "../constants.js";
 
 const STORAGE_KEY = "vyc_prod_cart";
@@ -19,6 +20,7 @@ export default function CartProvider({ children }) {
   const [items, setItems] = useState(incarcaCosInitial);
   const [isOpen, setIsOpen] = useState(false);
   const [orderVersion, setOrderVersion] = useState(0);
+  const { showToast } = useToast();
 
   useEffect(() => {
     try {
@@ -51,6 +53,7 @@ export default function CartProvider({ children }) {
       ];
     });
     setIsOpen(true);
+    showToast(`„${piesa.titlu}” a fost adăugată în coș`, "success");
   }
 
   function removeFromCart(id) {

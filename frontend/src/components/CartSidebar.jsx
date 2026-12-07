@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/cartContext.js";
+import { useToast } from "../context/ToastContext.jsx";
 import { createFactura, fetchClienti } from "../api.js";
 import styles from "./CartSidebar.module.css";
 
@@ -17,6 +18,7 @@ export default function CartSidebar() {
     closeCart,
     notifyOrderPlaced,
   } = useCart();
+  const { showToast } = useToast();
 
   const [clienti, setClienti] = useState([]);
   const [clientIdSelectat, setClientIdSelectat] = useState("");
@@ -81,6 +83,7 @@ export default function CartSidebar() {
 
       const factura = await createFactura(payload);
       notifyOrderPlaced();
+      showToast(`Factura #${factura.id} a fost emisă cu succes`, "success");
       setComandaConfirmata({
         numar: `FACTURA #${factura.id}`,
         nume: factura.client_nume || nume.trim(),
@@ -294,7 +297,7 @@ export default function CartSidebar() {
                 {eroare && <p className="error" style={{ margin: 0 }}>{eroare}</p>}
 
                 <div className={styles.actions}>
-                  <button type="submit" className="btn" disabled={seTrimite}>
+                  <button type="submit" className="btn btn-contrast" disabled={seTrimite}>
                     {seTrimite
                       ? "Se emite factura..."
                       : `Emite factura (${Math.round(totalPrice)} RON)`}

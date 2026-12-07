@@ -5,6 +5,9 @@ const router = Router();
 
 // GET /furnizori
 router.get("/", async (req, res) => {
+  if (process.env.DB_NAME !== "inventory_system") {
+    return res.json([]);
+  }
   const [rows] = await pool.query(
     `SELECT id_furnizor AS id, nume, telefon, email, adresa
      FROM furnizori

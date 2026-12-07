@@ -106,7 +106,8 @@ Lista este desenată integral din date, prin două componente React:
 - [x] Etapa 8: Rutare și pagină de detaliu
 - [x] Etapa 9: Backend propriu (Node.js și Express)
 - [x] Etapa 10: Bază de date MariaDB și CRUD complet
-- [ ] Etapa 11: Autentificare cu JWT
+- [x] Etapa 11: Autentificare cu JWT
+- [ ] Etapa 12: Docker Compose complet
 
 ### Tabel de verificare - Etapa 4
 | ID | Cerință | Unde se verifică | Cum se verifică |
@@ -264,4 +265,23 @@ cd frontend && npm install && npm run dev
 | S10-R7 | compose up starts the DB, down -v resets it | docker-compose.yml | run both |
 | S10-R8 | README Stage 10 section + AI log | README.md, ai-log/etapa-10.md | read |
 | S10-R9 | commit "Stage 10" pushed | link to the commit | commit history |
+
+---
+
+## Stage 11: authentication
+Înregistrare (`/register`), autentificare (`/login`) și ieșire din cont cu parole hash-uite (`bcryptjs`) și token-uri JWT (`jsonwebtoken`). Rutele protejate ale serverului verifică token-ul prin middleware-ul `requireAuth`, iar fiecare piesă aparține utilizatorului care a creat-o (`user_id` vine exclusiv din `req.user.id`, niciodată din corpul cererii).
+- Conturi demo: `ana@vycprod.local` și `bogdan@vycprod.local` (parola: `parola123`).
+
+### Tabel de verificare - Etapa 11
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | backend/src/routes/auth.js | SELECT parola_hash FROM users |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | backend/src/routes/auth.js | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | backend/src/app.js, backend/src/middleware/auth.js | curl without header |
+| S11-R4 | two users see different lists | backend/src/routes/piese.js (req.user.id) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | backend/src/routes/piese.js (loadPiesa) | curl with Bogdan's token on Ana's id |
+| S11-R6 | user_id comes only from req.user.id | backend/src/routes/piese.js | search for DEMO_USER_ID, req.body.user_id |
+| S11-R7 | refresh keeps the session, logout closes it | frontend/src/auth/AuthContext.jsx | refresh, then Ieșire |
+| S11-R8 | README Stage 11 section + AI log | README.md, ai-log/etapa-11.md | read |
+| S11-R9 | commit "Stage 11" pushed | link to the commit | commit history |
 

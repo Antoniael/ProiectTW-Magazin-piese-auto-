@@ -6,6 +6,8 @@ import furnizoriRouter from "./routes/furnizori.js";
 import clientiRouter from "./routes/clienti.js";
 import facturiRouter from "./routes/facturi.js";
 import logRouter from "./routes/log.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -20,12 +22,15 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/piese", pieseRouter);
+app.use("/auth", authRouter);
+
+// Rute protejate: cer un token JWT valid
+app.use("/piese", requireAuth, pieseRouter);
 app.use("/categorii", categoriiRouter);
-app.use("/furnizori", furnizoriRouter);
-app.use("/clienti", clientiRouter);
-app.use("/facturi", facturiRouter);
-app.use("/log", logRouter);
+app.use("/furnizori", requireAuth, furnizoriRouter);
+app.use("/clienti", requireAuth, clientiRouter);
+app.use("/facturi", requireAuth, facturiRouter);
+app.use("/log", requireAuth, logRouter);
 
 // Rută necunoscută
 app.use((req, res) => {

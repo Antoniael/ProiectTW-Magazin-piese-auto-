@@ -50,13 +50,17 @@ INSERT INTO categorii (nume) VALUES
   ('Consumabile'),
   ('Accesorii');
 
--- Etapa 10: utilizator demo; autentificarea vine în Etapa 11 (parola nu este folosită încă)
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@vycprod.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@vycprod.local',
+   '$2b$10$aPqXwOFR8nyN302htJSlYeV3g3BiJul.lc.2EidbixmdHfwK92gw2'),
+  (2, 'Bogdan Demo', 'bogdan@vycprod.local',
+   '$2b$10$aPqXwOFR8nyN302htJSlYeV3g3BiJul.lc.2EidbixmdHfwK92gw2');
 
+-- Elemente diferite pentru fiecare utilizator, ca separarea datelor să se vadă
 INSERT INTO piese (user_id, categorie_id, titlu, inStoc, tip, pret) VALUES
   (1, 1, 'Plăcuțe frână față', TRUE, 'franare', 240.00),
   (1, 3, 'Filtru ulei motor', TRUE, 'motor', 85.00),
   (1, 2, 'Amortizor spate', FALSE, 'suspensie', 310.00),
-  (1, 1, 'Far stânga față', TRUE, 'caroserie', 450.00),
-  (1, NULL, 'Bujie incandescentă', TRUE, 'motor', 65.00);
+  (2, 1, 'Far stânga față', TRUE, 'caroserie', 450.00),
+  (2, NULL, 'Bujie incandescentă', TRUE, 'motor', 65.00);

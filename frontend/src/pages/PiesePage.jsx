@@ -11,6 +11,7 @@ import {
 } from "../api.js";
 import { getPretPiesa } from "../constants.js";
 import { useCart } from "../context/cartContext.js";
+import { useToast } from "../context/ToastContext.jsx";
 
 const PE_PAGINA = 20;
 
@@ -24,6 +25,7 @@ const MODELE_PE_MARCA = {
 
 export default function PiesePage() {
   const { orderVersion } = useCart();
+  const { showToast } = useToast();
   const [piese, setPiese] = useState([]);
   const [categorii, setCategorii] = useState([]);
   const [furnizori, setFurnizori] = useState([]);
@@ -34,6 +36,7 @@ export default function PiesePage() {
   const [categorieFiltru, setCategorieFiltru] = useState("toate");
   const [stocFiltru, setStocFiltru] = useState("toate");
   const [sortare, setSortare] = useState("nou");
+  const [viewMode, setViewMode] = useState("carduri");
   const [pagina, setPagina] = useState(1);
 
   const [marca, setMarca] = useState("");
@@ -70,6 +73,7 @@ export default function PiesePage() {
     const creat = await createPiesa(piesa);
     setPiese((prev) => [creat, ...prev]);
     setPagina(1);
+    showToast(`Piesa „${creat.titlu}” a fost adăugată`, "success");
   }
 
   async function handleToggleStoc(id) {
@@ -87,6 +91,7 @@ export default function PiesePage() {
     try {
       await deletePiesa(id);
       setPiese((prev) => prev.filter((p) => p.id !== id));
+      showToast("Piesa a fost ștearsă din catalog", "info");
     } catch (err) {
       setError(err.message);
     }
@@ -180,115 +185,85 @@ export default function PiesePage() {
 
   return (
     <div>
-      {/* 1. Meniu orizontal categorii */}
-      <nav className="cat-nav" aria-label="Categorii principale">
-        <div className="cat-nav-inner">
-          <button
-            type="button"
-            className={categorieFiltru === "toate" ? "cat-btn active" : "cat-btn"}
-            onClick={() => schimbaCategorie("toate")}
-          >
-            Toate Categoriile
-          </button>
-          <button
-            type="button"
-            className={categorieFiltru === "franare" ? "cat-btn active" : "cat-btn"}
-            onClick={() => schimbaCategorie("franare")}
-          >
-            Sistem Frânare
-          </button>
-          <button
-            type="button"
-            className={categorieFiltru === "motor" ? "cat-btn active" : "cat-btn"}
-            onClick={() => schimbaCategorie("motor")}
-          >
-            Piese Motor
-          </button>
-          <button
-            type="button"
-            className={categorieFiltru === "suspensie" ? "cat-btn active" : "cat-btn"}
-            onClick={() => schimbaCategorie("suspensie")}
-          >
-            Suspensie &amp; Direcție
-          </button>
-          <button
-            type="button"
-            className={categorieFiltru === "caroserie" ? "cat-btn active" : "cat-btn"}
-            onClick={() => schimbaCategorie("caroserie")}
-          >
-            Caroserie &amp; Iluminare
-          </button>
-        </div>
-      </nav>
-
-      {/* 2. Banner Hero & Configurator căutare vehicul */}
-      <section className="hero-banner">
-        <div className="hero-container">
-          <div className="hero-text">
-            <span className="hero-badge">Piese Auto Certificate</span>
-            <h2>Găsește piesele potrivite pentru mașina ta</h2>
-            <p>
-              Catalog complet de piese auto originale și aftermarket, cu gestiune de stoc și facturare în timp real.
-            </p>
+      {/* Bară aerisită: Categorii + Configurator vehicul */}
+      <section className="top-toolbar-wrapper">
+        <div className="compact-toolbar-panel">
+          <div className="cat-pills" role="group" aria-label="Categorii principale">
+            <button
+              type="button"
+              className={categorieFiltru === "toate" ? "cat-pill active" : "cat-pill"}
+              onClick={() => schimbaCategorie("toate")}
+            >
+              Toate categoriile
+            </button>
+            <button
+              type="button"
+              className={categorieFiltru === "franare" ? "cat-pill active" : "cat-pill"}
+              onClick={() => schimbaCategorie("franare")}
+            >
+              Sistem Frânare
+            </button>
+            <button
+              type="button"
+              className={categorieFiltru === "motor" ? "cat-pill active" : "cat-pill"}
+              onClick={() => schimbaCategorie("motor")}
+            >
+              Piese Motor
+            </button>
+            <button
+              type="button"
+              className={categorieFiltru === "suspensie" ? "cat-pill active" : "cat-pill"}
+              onClick={() => schimbaCategorie("suspensie")}
+            >
+              Suspensie &amp; Direcție
+            </button>
+            <button
+              type="button"
+              className={categorieFiltru === "caroserie" ? "cat-pill active" : "cat-pill"}
+              onClick={() => schimbaCategorie("caroserie")}
+            >
+              Caroserie &amp; Iluminare
+            </button>
           </div>
 
-          <div className="vehicle-configurator">
-            <div className="configurator-title">
-              Configurator Rapid Piese
-            </div>
-            <div className="configurator-grid">
-              <select
-                value={marca}
-                onChange={(e) => {
-                  setMarca(e.target.value);
-                  setModel("");
-                }}
-                aria-label="Alege marca"
-              >
-                <option value="">Alege Marca (toate mărcile)</option>
-                <option value="dacia">Dacia</option>
-                <option value="renault">Renault</option>
-                <option value="vw">Volkswagen</option>
-                <option value="ford">Ford</option>
-                <option value="bmw">BMW</option>
-              </select>
+          <div className="inline-configurator">
+            <select
+              value={marca}
+              onChange={(e) => {
+                setMarca(e.target.value);
+                setModel("");
+              }}
+              aria-label="Alege marca"
+            >
+              <option value="">Marcă vehicul...</option>
+              <option value="dacia">Dacia</option>
+              <option value="renault">Renault</option>
+              <option value="vw">Volkswagen</option>
+              <option value="ford">Ford</option>
+              <option value="bmw">BMW</option>
+            </select>
 
-              <select
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-                disabled={!marca}
-                aria-label="Alege modelul"
-              >
-                <option value="">
-                  {marca ? "Alege Modelul" : "Selectează întâi marca"}
+            <select
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              disabled={!marca}
+              aria-label="Alege modelul"
+            >
+              <option value="">{marca ? "Model..." : "Selectează marca"}</option>
+              {modeleDisponibile.map((m) => (
+                <option key={m} value={m}>
+                  {m}
                 </option>
-                {modeleDisponibile.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
+              ))}
+            </select>
 
-              <select
-                value={categorieFiltru}
-                onChange={(e) => schimbaCategorie(e.target.value)}
-                aria-label="Alege categoria"
-              >
-                <option value="toate">Toate categoriile</option>
-                <option value="franare">Frânare</option>
-                <option value="motor">Motor</option>
-                <option value="suspensie">Suspensie</option>
-                <option value="caroserie">Caroserie</option>
-              </select>
-
-              <button
-                type="button"
-                className="configurator-btn"
-                onClick={aplicaVehicul}
-              >
-                Aplică filtru vehicul
-              </button>
-            </div>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={aplicaVehicul}
+            >
+              Aplică vehicul
+            </button>
           </div>
         </div>
       </section>
@@ -438,6 +413,23 @@ export default function PiesePage() {
               />
               <span>Doar în stoc</span>
             </label>
+
+            <div className="view-toggle-group" role="group" aria-label="Mod afișare catalog">
+              <button
+                type="button"
+                className={viewMode === "carduri" ? "view-btn active" : "view-btn"}
+                onClick={() => setViewMode("carduri")}
+              >
+                Carduri
+              </button>
+              <button
+                type="button"
+                className={viewMode === "tabel" ? "view-btn active" : "view-btn"}
+                onClick={() => setViewMode("tabel")}
+              >
+                Tabel
+              </button>
+            </div>
           </div>
 
           {cautare && (
@@ -486,6 +478,7 @@ export default function PiesePage() {
                 piese={piesePagina}
                 onToggle={handleToggleStoc}
                 onDelete={handleDelete}
+                viewMode={viewMode}
               />
 
               {pieseSortate.length > PE_PAGINA && (

@@ -1,59 +1,142 @@
 import { useState, useEffect } from "react";
-import { NavLink, Outlet, Link } from "react-router-dom";
+import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/cartContext.js";
+import { useAuth } from "../auth/AuthContext.jsx";
 import CartSidebar from "./CartSidebar.jsx";
 
 function temaInitiala() {
+  try {
+    const saved = localStorage.getItem("color-scheme");
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // ignore storage errors
+  }
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function navClass({ isActive }) {
-  return isActive ? "top-nav-link active" : "top-nav-link";
+  return isActive ? "minimal-nav-link active" : "minimal-nav-link";
 }
 
 export default function Layout() {
   const [tema, setTema] = useState(temaInitiala);
   const { totalItems, totalPrice, toggleCart } = useCart();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     document.documentElement.dataset.theme = tema;
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = tema;
   }, [tema]);
 
+  useEffect(() => {
+    function onStorage(e) {
+      if (e.key === "color-scheme") {
+        setTema(
+          e.newValue === "light" || e.newValue === "dark"
+            ? e.newValue
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"
+        );
+      }
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   function handleTema() {
-    setTema((prev) => (prev === "dark" ? "light" : "dark"));
+    setTema((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      const systemPref = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      try {
+        if (next === systemPref) {
+          localStorage.removeItem("color-scheme");
+        } else {
+          localStorage.setItem("color-scheme", next);
+        }
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
   }
 
   return (
     <div className="site-wrapper">
-      {/* 1. Bara superioară: Navigare și comutator temă */}
-      <div className="top-bar no-print">
-        <div className="top-bar-inner">
-          <nav className="top-nav" data-testid="nav">
-            <NavLink to="/" end className={navClass}>
-              Catalog piese
-            </NavLink>
-            <NavLink to="/facturi" className={navClass}>
-              Facturi &amp; Comenzi
-            </NavLink>
-            <NavLink to="/parteneri" className={navClass}>
-              Clienți &amp; Furnizori
-            </NavLink>
-            <NavLink to="/despre" className={navClass}>
-              Despre magazin
-            </NavLink>
+      {/* Antet minimalist pe un singur rând */}
+      <header className="minimal-header no-print">
+        <div className="minimal-header-inner">
+          <div className="minimal-brand-group">
+            <Link to="/" className="minimal-brand">
+              <span className="minimal-brand-name">VYC PROD</span>
+              <span className="minimal-brand-tag">Piese Auto</span>
+            </Link>
+
+            <nav className="minimal-nav" data-testid="nav">
+              {user && (
+                <>
+                  <NavLink to="/" end className={navClass}>
+                    Catalog piese
+                  </NavLink>
+                  <NavLink to="/facturi" className={navClass}>
+                    Facturi &amp; Comenzi
+                  </NavLink>
+                  <NavLink to="/parteneri" className={navClass}>
+                    Clienți &amp; Furnizori
+                  </NavLink>
+                </>
+              )}
+              <NavLink to="/despre" className={navClass}>
+                Despre
+              </NavLink>
+              {!user && (
+                <>
+                  <NavLink to="/login" className={navClass}>
+                    Autentificare
+                  </NavLink>
+                  <NavLink to="/register" className={navClass}>
+                    Cont nou
+                  </NavLink>
+                </>
+              )}
+            </nav>
+          </div>
+
+          <div className="minimal-actions">
+            {user && (
+              <>
+                <span className="minimal-user">{user.nume}</span>
+                <button
+                  type="button"
+                  className="btn-ghost-sm"
+                  onClick={handleLogout}
+                  data-testid="logout"
+                >
+                  Ieșire
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-contrast btn-sm"
+                  onClick={toggleCart}
+                  title="Deschide coșul de cumpărături"
+                >
+                  Coș ({totalItems}) &middot; {Math.round(totalPrice)} RON
+                </button>
+              </>
+            )}
+
             <button
               type="button"
-              className="top-nav-link"
-              onClick={toggleCart}
-              style={{ border: "none", cursor: "pointer", fontFamily: "inherit" }}
-            >
-              Coș ({totalItems})
-            </button>
-          </nav>
-
-          <div className="top-bar-actions">
-            <button
-              className="theme-toggle"
+              className="btn-ghost-sm"
               onClick={handleTema}
               aria-pressed={tema === "dark"}
               title="Schimbă tema între Mod Luminos și Mod Întunecat"
@@ -62,48 +145,17 @@ export default function Layout() {
             </button>
           </div>
         </div>
-      </div>
-
-      {/* 2. Antetul principal: Logo VYC PROD și Coșul meu */}
-      <header className="app-header no-print">
-        <div className="header-container">
-          <div className="header-brand">
-            <Link to="/" className="brand-logo" style={{ textDecoration: "none", color: "inherit" }}>
-              <div className="brand-text">
-                <h1>VYC PROD</h1>
-                <span className="brand-tagline">Magazin Piese Auto &amp; Accesorii</span>
-              </div>
-            </Link>
-          </div>
-
-          <div className="header-actions">
-            <button
-              type="button"
-              className="cart-widget"
-              onClick={toggleCart}
-              style={{ cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}
-              title="Deschide coșul de cumpărături"
-            >
-              <div className="cart-details">
-                <span className="cart-label">Coșul meu</span>
-                <span className="cart-count">
-                  <strong>{totalItems}</strong> {totalItems === 1 ? "produs" : "produse"} &middot; {totalPrice} RON
-                </span>
-              </div>
-            </button>
-          </div>
-        </div>
       </header>
 
-      {/* 3. Conținutul paginii active (Outlet) */}
+      {/* Conținutul paginii active (Outlet) */}
       <main style={{ flex: 1 }}>
         <Outlet />
       </main>
 
-      {/* 4. Sidebar Coș de cumpărături */}
-      <CartSidebar />
+      {/* Sidebar Coș de cumpărături */}
+      {user && <CartSidebar />}
 
-      {/* 5. Subsol */}
+      {/* Subsol */}
       <footer className="app-footer no-print">
         <p>Proiect Tehnologii Web &copy; 2026 - Magazin Piese Auto VYC PROD</p>
       </footer>
