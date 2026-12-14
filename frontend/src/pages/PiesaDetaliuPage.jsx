@@ -1,84 +1,112 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import PiesaForm from "../components/PiesaForm.jsx";
-import {
-  deletePiesa,
-  fetchCategorii,
-  fetchFurnizori,
-  fetchPiesa,
-  updatePiesa,
-} from "../api.js";
-import { ETICHETE_TIP, getPretPiesa, formatVehicul } from "../constants.js";
+import RecentViewed from "../components/RecentViewed.jsx";
+import Modal from "../components/ui/Modal.jsx";
+import ConfirmDialog from "../components/ui/ConfirmDialog.jsx";
+import CategoryIcon from "../components/ui/CategoryIcon.jsx";
+import { deletePiesa, fetchCategorii, fetchFurnizori, fetchPiesa, updatePiesa } from "../api.js";
+import { ETICHETA_CATEGORIE, getPretPiesa, formatVehicul } from "../constants.js";
+import { stareStoc, formatPret } from "../lib/piesa.js";
+import { CHEIE_RECENTE, citesteJson, scrieJson } from "../lib/storage.js";
+import { adaugaRecent } from "../lib/recente.js";
 import { useCart } from "../context/cartContext.js";
+import { useToast } from "../context/ToastContext.jsx";
+import { useAuth } from "../auth/AuthContext.jsx";
+import styles from "./PiesaDetaliuPage.module.css";
 
 export default function PiesaDetaliuPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { showToast } = useToast();
+  const { user, isAdmin } = useAuth();
 
-  const [piesa, setPiesa] = useState(null);
+  const [stare, setStare] = useState({ id: null, piesa: null, error: null });
   const [categorii, setCategorii] = useState([]);
   const [furnizori, setFurnizori] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [cantitate, setCantitate] = useState(1);
   const [editare, setEditare] = useState(false);
+  const [confirmare, setConfirmare] = useState(false);
+  const [seSterge, setSeSterge] = useState(false);
+
+  // Rezultatul ține minte pentru ce id a fost încărcat: la schimbarea id-ului apare din nou „Se încarcă”
+  const loading = stare.id !== id;
+  const piesa = loading ? null : stare.piesa;
+  const error = loading ? null : stare.error;
+  const estePropriu = Boolean(piesa && isAdmin && piesa.user_id === user?.id);
 
   useEffect(() => {
     let ignore = false;
-    Promise.all([fetchPiesa(id), fetchCategorii(), fetchFurnizori()])
-      .then(([datePiesa, dateCategorii, dateFurnizori]) => {
-        if (!ignore) {
-          setPiesa(datePiesa);
-          setCategorii(dateCategorii);
-          setFurnizori(dateFurnizori);
-          setError(null);
-        }
+    fetchPiesa(id)
+      .then((date) => {
+        if (ignore) return;
+        setStare({ id, piesa: date, error: null });
+        setCantitate(1);
+        scrieJson(CHEIE_RECENTE, adaugaRecent(citesteJson(CHEIE_RECENTE, []), date));
       })
       .catch((err) => {
-        if (!ignore) setError(err.message);
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false);
+        if (!ignore) setStare({ id, piesa: null, error: err.message });
       });
-
     return () => {
       ignore = true;
     };
   }, [id]);
 
+  // Datele pentru formularul de editare: doar pentru proprietarul admin
+  useEffect(() => {
+    if (!estePropriu) return undefined;
+    let ignore = false;
+    Promise.all([fetchCategorii(), fetchFurnizori()])
+      .then(([c, f]) => {
+        if (!ignore) {
+          setCategorii(c);
+          setFurnizori(f);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, [estePropriu]);
+
   async function handleSave(modificari) {
     const actualizat = await updatePiesa(piesa.id, modificari);
-    setPiesa(actualizat);
+    setStare((s) => ({ ...s, piesa: { ...s.piesa, ...actualizat } }));
     setEditare(false);
+    showToast("Modificările au fost salvate", "success");
   }
 
   async function handleDelete() {
-    if (!window.confirm(`Ștergi „${piesa.titlu}”?`)) return;
+    setSeSterge(true);
     try {
       await deletePiesa(piesa.id);
+      showToast(`„${piesa.titlu}” a fost ștearsă`, "info");
       navigate("/");
     } catch (err) {
-      setError(err.message);
+      showToast(err.message, "error");
+      setSeSterge(false);
+      setConfirmare(false);
     }
   }
 
   if (loading) {
     return (
-      <div className="detail-view">
+      <div className={`container ${styles.page}`}>
         <p className="info" data-testid="loading">
-          Se încarcă detaliile piesei auto...
+          Se încarcă detaliile piesei...
         </p>
       </div>
     );
   }
 
-  if (error && !piesa) {
+  if (error || !piesa) {
     return (
-      <div className="detail-view">
-        <div className="error" data-testid="error">
-          <p>Nu s-au putut încărca detaliile piesei: {error}</p>
-          <Link to="/" className="btn" style={{ marginTop: "12px" }}>
-            &larr; Înapoi la catalog
+      <div className={`container ${styles.page}`}>
+        <div className="error" data-testid="error" role="alert">
+          <p>Nu am găsit această piesă: {error}</p>
+          <Link to="/" className="btn btn-ghost">
+            ← Înapoi la catalog
           </Link>
         </div>
       </div>
@@ -86,172 +114,133 @@ export default function PiesaDetaliuPage() {
   }
 
   const pret = getPretPiesa(piesa);
-  const cantitate = piesa.stocCantitate ?? 0;
+  const stoc = stareStoc(piesa);
+  const vehicul = formatVehicul(piesa.marca, piesa.model);
+  const categorie = piesa.categorie_nume || ETICHETA_CATEGORIE[piesa.categorie_id];
+  const maxCantitate = Math.max(1, piesa.stocCantitate || 1);
+
+  const specificatii = [
+    ["Cod piesă", <span className="code" key="c">AP-00{piesa.id}</span>],
+    ["Categorie", categorie ?? "—"],
+    ["Furnizor", piesa.furnizor_nume ?? "—"],
+    ["Compatibilitate", vehicul ?? "Universală"],
+    ["Stoc", `${piesa.stocCantitate ?? 0} buc.`],
+    ["Descriere", piesa.descriere ?? "—"],
+  ];
 
   return (
-    <div className="detail-view" data-testid="detail">
-      <div style={{ marginBottom: "18px" }}>
-        <Link to="/" className="btn btn-outline btn-sm">
-          &larr; Înapoi la catalog
-        </Link>
-      </div>
+    <div className={`container ${styles.page}`} data-testid="detail">
+      <nav className={styles.crumbs} aria-label="Navigare">
+        <Link to="/">← Înapoi la catalog</Link>
+        {categorie && (
+          <>
+            <span aria-hidden="true">/</span>
+            <span>{categorie}</span>
+          </>
+        )}
+      </nav>
 
-      {editare ? (
-        <section className="panel">
-          <div className="ep-eyebrow">Administrare produs</div>
-          <h2 style={{ marginBottom: "18px" }}>Editează piesa</h2>
-          <PiesaForm
-            categorii={categorii}
-            furnizori={furnizori}
-            initial={piesa}
-            onSubmit={handleSave}
-            submitLabel="Salvează modificările"
-            resetDupaSalvare={false}
-            arataStatus
-          />
-          <button
-            type="button"
-            className="btn-cancel"
-            onClick={() => setEditare(false)}
-          >
-            Renunță
-          </button>
-        </section>
-      ) : (
-        <div className="ep-detail-grid">
-          {/* Coloana stângă: Fișă tehnică produs */}
-          <section className="panel">
-            <div className="ep-eyebrow">Fișă tehnică · COD AP-00{piesa.id}</div>
+      <div className={`${styles.top} ${!piesa.inStoc ? "done" : ""}`}>
+        <div className={styles.visual}>
+          <CategoryIcon categorieId={piesa.categorie_id} size="lg" />
+        </div>
 
-            <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap", marginBottom: "10px" }}>
-              <span className={`badge badge-${piesa.tip}`}>
-                {ETICHETE_TIP[piesa.tip] || piesa.tip}
-              </span>
-              {piesa.categorie_nume && (
-                <span className="part-category">{piesa.categorie_nume}</span>
-              )}
+        <div className={styles.summary}>
+          <h1 className={styles.title} data-testid="detail-title">
+            {piesa.titlu}
+          </h1>
+          <p className={styles.meta}>
+            {vehicul ? <span className={styles.car}>Pentru {vehicul}</span> : <span>Piesă universală</span>}
+            <span className="code">AP-00{piesa.id}</span>
+          </p>
+
+          <div className={styles.buyBox}>
+            <div className={styles.priceRow}>
+              <strong className={styles.price}>{formatPret(pret)}</strong>
+              <span className={styles.vat}>TVA inclus</span>
             </div>
+            <p className={styles.stockLine}>
+              <span className={`stock ${stoc.cls}`}>{stoc.text}</span>
+              <span>{stoc.detaliu}</span>
+            </p>
 
-            <h1
-              data-testid="detail-title"
-              style={{
-                fontSize: "1.65rem",
-                margin: "0 0 8px",
-                textDecoration: !piesa.inStoc ? "line-through" : "none",
-                opacity: !piesa.inStoc ? 0.72 : 1,
-              }}
-            >
-              {piesa.titlu}
-            </h1>
-
-            <dl className="detail-fields">
-              <dt>Cod piesă / Referință</dt>
-              <dd>
-                <code>COD: AP-00{piesa.id}</code>
-              </dd>
-
-              <dt>Sistem / Tip</dt>
-              <dd>{ETICHETE_TIP[piesa.tip] || piesa.tip}</dd>
-
-              <dt>Categorie produs</dt>
-              <dd>{piesa.categorie_nume ?? "Fără categorie"}</dd>
-
-              <dt>Furnizor</dt>
-              <dd>{piesa.furnizor_nume ?? "Nespecificat"}</dd>
-
-              <dt>Stare stoc</dt>
-              <dd>
-                <span className={`badge ${piesa.inStoc ? "badge-success" : "badge-warning"}`}>
-                  {piesa.inStoc
-                    ? `În stoc (${cantitate || 1} buc. · livrare 24–48h)`
-                    : "Indisponibil (0 buc.)"}
-                </span>
-              </dd>
-
-              {piesa.created_at && (
-                <>
-                  <dt>Adăugat la</dt>
-                  <dd>{new Date(piesa.created_at).toLocaleString("ro-RO")}</dd>
-                </>
-              )}
-
-              <dt>Compatibilitate vehicul</dt>
-              <dd>
-                {formatVehicul(piesa.marca, piesa.model)
-                  ? `${formatVehicul(piesa.marca, piesa.model)} — verificată conform seriei de șasiu (VIN)`
-                  : "Universal / verificare după serie de șasiu (VIN)"}
-              </dd>
-            </dl>
-
-            {error && (
-              <p className="error" data-testid="error" style={{ marginTop: "16px" }}>
-                {error}
-              </p>
-            )}
-          </section>
-
-          {/* Coloana dreaptă: Card comercial & acțiuni */}
-          <aside className="panel" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-            <div>
-              <div className="ep-vehicle-eyebrow" style={{ marginBottom: "8px" }}>
-                <span className="ep-dash-bar" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </span>
-                Preț &amp; Disponibilitate
+            <div className={styles.buyRow}>
+              <div className={styles.qty} role="group" aria-label="Cantitate">
+                <button type="button" onClick={() => setCantitate((c) => Math.max(1, c - 1))} disabled={cantitate <= 1} aria-label="Scade cantitatea">
+                  −
+                </button>
+                <output aria-live="polite">{cantitate}</output>
+                <button
+                  type="button"
+                  onClick={() => setCantitate((c) => Math.min(maxCantitate, c + 1))}
+                  disabled={cantitate >= maxCantitate}
+                  aria-label="Crește cantitatea"
+                >
+                  +
+                </button>
               </div>
-
-              <div className="ep-price-main" style={{ marginBottom: "2px" }}>
-                <span className="ep-price-num" style={{ fontSize: "2rem" }}>
-                  {pret}
-                </span>
-                <span className="ep-price-cur" style={{ fontSize: "1rem" }}>
-                  RON
-                </span>
-              </div>
-              <span className="ep-price-vat">TVA inclus · Livrare rapidă 24–48h</span>
-            </div>
-
-            <div className="ep-dim-line" aria-hidden="true" />
-
-            <button
-              type="button"
-              className="btn btn-contrast"
-              style={{ width: "100%", height: "46px", fontSize: "0.95rem" }}
-              onClick={() => addToCart(piesa)}
-              disabled={!piesa.inStoc}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="20" cy="21" r="1" />
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-              </svg>
-              {piesa.inStoc ? "Adaugă în coș" : "Indisponibil momentan"}
-            </button>
-
-            <div style={{ display: "flex", gap: "10px", paddingTop: "6px", borderTop: "1px solid var(--line)" }}>
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
-                style={{ flex: 1 }}
-                onClick={() => setEditare(true)}
-                data-testid="detail-edit"
+                className="btn btn-primary btn-lg"
+                onClick={() => addToCart(piesa, cantitate)}
+                disabled={!piesa.inStoc}
               >
-                Editează piesa
+                {piesa.inStoc ? "Adaugă în coș" : "Indisponibil"}
               </button>
-              <button
-                type="button"
-                className="btn-danger"
-                style={{ border: "1px solid var(--line-2)", padding: "0 14px" }}
-                onClick={handleDelete}
-                data-testid="detail-delete"
-              >
+            </div>
+          </div>
+
+          {estePropriu && (
+            <div className={styles.adminRow}>
+              <span className="badge">Piesa ta</span>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditare(true)} data-testid="detail-edit">
+                Editează
+              </button>
+              <button type="button" className="btn btn-danger btn-sm" onClick={() => setConfirmare(true)} data-testid="detail-delete">
                 Șterge
               </button>
             </div>
-          </aside>
+          )}
         </div>
+      </div>
+
+      <section className={styles.specs} aria-labelledby="titlu-spec">
+        <h2 id="titlu-spec">Specificații</h2>
+        <dl>
+          {specificatii.map(([eticheta, valoare]) => (
+            <div key={eticheta} className={styles.specRow}>
+              <dt>{eticheta}</dt>
+              <dd>{valoare}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <RecentViewed excludeId={piesa.id} />
+
+      {estePropriu && (
+        <>
+          <Modal open={editare} onClose={() => setEditare(false)} title="Editează piesa" keepMounted>
+            <PiesaForm
+              key={`${piesa.id}-${editare}`}
+              categorii={categorii}
+              furnizori={furnizori}
+              initial={piesa}
+              onSubmit={handleSave}
+              submitLabel="Salvează modificările"
+              resetDupaSalvare={false}
+              arataStatus
+            />
+          </Modal>
+          <ConfirmDialog
+            open={confirmare}
+            title="Ștergi piesa?"
+            message={`Sigur ștergi „${piesa.titlu}” din catalog? Acțiunea nu poate fi anulată.`}
+            onConfirm={handleDelete}
+            onCancel={() => setConfirmare(false)}
+            busy={seSterge}
+          />
+        </>
       )}
     </div>
   );

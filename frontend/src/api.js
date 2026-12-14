@@ -76,8 +76,9 @@ export function fetchPiese() {
   return request("/piese");
 }
 
+// Pagina de detaliu (S8-R4): citește piesa din catalogul public, ca să meargă și fără cont
 export function fetchPiesa(id) {
-  return request(`/piese/${id}`);
+  return fetchCatalogPiesa(id);
 }
 
 export function createPiesa(piesa) {

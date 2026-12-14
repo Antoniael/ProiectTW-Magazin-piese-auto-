@@ -30,14 +30,15 @@ export default function CartProvider({ children }) {
     }
   }, [items]);
 
-  function addToCart(piesa) {
+  function addToCart(piesa, cantitate = 1) {
     const pret = getPretPiesa(piesa);
+    const n = Math.max(1, Math.floor(Number(cantitate) || 1));
     setItems((prev) => {
       const exista = prev.find((item) => item.id === piesa.id);
       if (exista) {
         return prev.map((item) =>
           item.id === piesa.id
-            ? { ...item, cantitate: item.cantitate + 1 }
+            ? { ...item, cantitate: item.cantitate + n }
             : item
         );
       }
@@ -48,7 +49,7 @@ export default function CartProvider({ children }) {
           titlu: piesa.titlu,
           tip: piesa.tip,
           pret,
-          cantitate: 1,
+          cantitate: n,
         },
       ];
     });
