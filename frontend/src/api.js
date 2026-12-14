@@ -62,6 +62,16 @@ export function fetchMe() {
   return request("/auth/me");
 }
 
+// Catalogul public al magazinului (merge și fără cont)
+export function fetchCatalog() {
+  return request("/catalog");
+}
+
+export function fetchCatalogPiesa(id) {
+  return request(`/catalog/${id}`);
+}
+
+// Piesele administratorului logat (regula de proprietate)
 export function fetchPiese() {
   return request("/piese");
 }

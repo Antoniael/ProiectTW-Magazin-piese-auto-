@@ -1,0 +1,36 @@
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--cat-0-bg);
+  color: var(--cat-0-fg);
+}
+
+.icon[data-cat="1"] { background: var(--cat-1-bg); color: var(--cat-1-fg); }
+.icon[data-cat="2"] { background: var(--cat-2-bg); color: var(--cat-2-fg); }
+.icon[data-cat="3"] { background: var(--cat-3-bg); color: var(--cat-3-fg); }
+.icon[data-cat="4"] { background: var(--cat-4-bg); color: var(--cat-4-fg); }
+.icon[data-cat="5"] { background: var(--cat-5-bg); color: var(--cat-5-fg); }
+.icon[data-cat="6"] { background: var(--cat-6-bg); color: var(--cat-6-fg); }
+
+.xs {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+.xs svg { width: 24px; height: 24px; }
+
+.sm {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+}
+.sm svg { width: 36px; height: 36px; }
+
+.lg {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 22px;
+}
+.lg svg { width: 38%; height: 38%; stroke-width: 1.2; }
