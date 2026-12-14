@@ -110,7 +110,7 @@ git commit -m "Date: conturi admin Antonia si Adina, roluri, categorii pe piese"
   - `client primește 403` pe `GET /piese`, `GET /facturi`, `GET /clienti`, `GET /furnizori`, `GET /log`.
   - `admin primește 200` pe aceleași rute.
   - `client poate plasa comandă`: `POST /facturi` cu `{ id_client: 1, client:{nume:"Test Client",telefon:"0700"}, produse:[{id_produs:1,cantitate:1}] }` → 201 și `client_nume === "Test Client"` (id_client ignorat).
-  - `Antonia primește 404 pe piesa Adinei`: `GET /piese/501` cu token Antonia → 404; invers `GET /piese/1` cu token Adina → 404.
+  - `Antonia primește 404 pe piesa Adinei`: `GET /piese/502` cu token Antonia → 404; invers `GET /piese/1` cu token Adina → 404.
 - [ ] **Step 2: Adaugă scriptul** `"test": "node --test test/"` în `backend/package.json`; rulează `cd backend && npm test`.
 Expected: FAIL (fără `role`, fără 403).
 - [ ] **Step 3: Implementează**
@@ -141,7 +141,7 @@ git commit -m "Backend: rol in token, requireAdmin pe rutele de gestiune"
 **Interfaces:**
 - Produces: `GET /catalog` (fără token) → `Piesa[]` cu forma din `mapPiesa` + `user_id: number`; `GET /catalog/:id` → `Piesa` sau 404 `{ error: "Piesa nu există" }`, 400 pentru id invalid.
 
-- [ ] **Step 1: Teste care pică**: `catalog fără token întoarce toate piesele` (status 200, `length === 502`, fiecare are `user_id`); `catalog conține piese ale ambelor admine` (există `user_id 156` și `157`); `catalog/:id întoarce piesa 501 fără token`; `catalog/99999 → 404`; `catalog/abc → 400`.
+- [ ] **Step 1: Teste care pică**: `catalog fără token întoarce toate piesele` (status 200, `length === 502`, fiecare are `user_id`); `catalog conține piese ale ambelor admine` (există `user_id 156` și `157`); `catalog/:id întoarce piesa 502 fără token`; `catalog/99999 → 404`; `catalog/abc → 400`.
 - [ ] **Step 2: Rulează** `npm test` → FAIL (404 pe `/catalog`).
 - [ ] **Step 3: Implementează** routerul reutilizând SELECT-ul existent, adăugând `p.user_id` în coloane (legacy: `p.user_id`), ordonat `inStoc DESC, id DESC`; montează `app.use("/catalog", catalogRouter)` fără `requireAuth`.
 - [ ] **Step 4: Rulează** `npm test` → PASS.
@@ -196,7 +196,7 @@ git commit -m "Backend: rol in token, requireAdmin pe rutele de gestiune"
   - `npm run lint` și `npm run build` → fără erori.
   - Pornește stiva (`FRONTEND_PORT=8081 docker compose up -d --build`), deschide `http://localhost:8081/` **nelogat**: lista apare, 20 rânduri, paginare.
   - Logat ca Antonia, în consola browserului: `["form","form-title","form-tip","form-categorie_id","form-inStoc","form-submit","item","item-link","item-title","item-toggle","item-delete","nav","logout"].filter(t=>!document.querySelector(`[data-testid="${t}"]`))` → `[]`.
-  - Antonia vede butoane admin pe piesele ei, dar pe 501/502 (Adina) vede „În coș”.
+  - Antonia vede butoane admin pe piesele ei, dar pe 502/503 (Adina) vede „În coș”.
   - Toggle + refresh păstrează starea; ștergere cere confirmare.
   - Redimensionează la 600px: o coloană, butonul „Filtre” funcționează.
 - [ ] **Step 4: Commit** `git commit -m "Frontend: antet pe doua bare, catalog public pe randuri"`.
@@ -214,7 +214,7 @@ git commit -m "Backend: rol in token, requireAdmin pe rutele de gestiune"
 - Produces: în `CHEIE_RECENTE` un array de max. 5 obiecte `{ id, titlu, pret, categorie_id, marca, model }`, cel mai recent primul, fără duplicate; `<RecentViewed excludeId:number />` afișează primele 4 fără `excludeId` și nu randează nimic dacă lista e goală.
 
 - [ ] **Step 1: Implementează** pagina: sus două coloane (pictogramă mare | `detail-title`, mașină, cod, stoc, preț mare, cantitate 1–stoc, „Adaugă în coș”), dedesubt tabel de specificații, apoi `RecentViewed`. Proprietarul admin vede `detail-edit` (deschide `Modal keepMounted` cu `PiesaForm` precompletat) și `detail-delete` (cu `ConfirmDialog`, apoi navighează la `/`). Pentru non-proprietar, `detail-edit`/`detail-delete` nu apar. Păstrează `detail`, `loading`, `error`, mesajul pentru ID inexistent și linkul „înapoi la catalog”. La încărcare reușită, actualizează `CHEIE_RECENTE`.
-- [ ] **Step 2: Verifică** — `npm run lint`, `npm run build`; în browser: `/piese/1` nelogat (fără butoane admin), logat Antonia (`detail-edit`, `detail-delete` prezente), `/piese/501` ca Antonia (absente); deschide 3 piese diferite → secțiunea arată celelalte 2; `/piese/99999` → mesaj + link înapoi; `localStorage.setItem("vycprod_recente","{")` + refresh → pagina funcționează.
+- [ ] **Step 2: Verifică** — `npm run lint`, `npm run build`; în browser: `/piese/1` nelogat (fără butoane admin), logat Antonia (`detail-edit`, `detail-delete` prezente), `/piese/502` ca Antonia (absente); deschide 3 piese diferite → secțiunea arată celelalte 2; `/piese/99999` → mesaj + link înapoi; `localStorage.setItem("vycprod_recente","{")` + refresh → pagina funcționează.
 - [ ] **Step 3: Commit** `git commit -m "Frontend: pagina piesei refacuta si vizualizate recent"`.
 
 ---
