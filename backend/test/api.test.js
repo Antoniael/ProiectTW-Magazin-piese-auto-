@@ -175,3 +175,106 @@ test("comanda peste stoc → 409, iar stocul rămâne neschimbat", async () => {
   const dupa = await cerere("/catalog/503");
   assert.equal(dupa.body.stocCantitate, stoc);
 });
+
+// --- Ștergere clienți și furnizori ---
+
+test("client fără facturi se poate șterge; cu facturi → 409", async () => {
+  const { token } = await login("antonia@vycprod.local");
+  const nou = await cerere("/clienti", { token, method: "POST", body: { nume: "Test Sters" } });
+  assert.equal(nou.status, 201);
+  const del = await cerere(`/clienti/${nou.body.id}`, { token, method: "DELETE" });
+  assert.equal(del.status, 204);
+  const lista = await cerere("/clienti", { token });
+  assert.ok(!lista.body.some((c) => c.id === nou.body.id));
+
+  const facturi = await cerere("/facturi", { token });
+  const cuFacturi = facturi.body[0].id_client;
+  const refuz = await cerere(`/clienti/${cuFacturi}`, { token, method: "DELETE" });
+  assert.equal(refuz.status, 409);
+  assert.match(refuz.body.error, /factur/i);
+
+  const lipsa = await cerere("/clienti/999999", { token, method: "DELETE" });
+  assert.equal(lipsa.status, 404);
+});
+
+test("furnizor nefolosit se poate șterge; folosit de o piesă → 409", async () => {
+  const { token } = await login("antonia@vycprod.local");
+  const f = await cerere("/furnizori", { token, method: "POST", body: { nume: "Test Furnizor" } });
+  assert.equal(f.status, 201);
+  const piesa = await cerere("/piese", {
+    token,
+    method: "POST",
+    body: { titlu: "Test piesa furnizor", tip: "motor", pret: 10, furnizor_id: f.body.id },
+  });
+  assert.equal(piesa.status, 201);
+  const refuz = await cerere(`/furnizori/${f.body.id}`, { token, method: "DELETE" });
+  assert.equal(refuz.status, 409);
+  await cerere(`/piese/${piesa.body.id}`, { token, method: "DELETE" });
+  const del = await cerere(`/furnizori/${f.body.id}`, { token, method: "DELETE" });
+  assert.equal(del.status, 204);
+  const lipsa = await cerere("/furnizori/999999", { token, method: "DELETE" });
+  assert.equal(lipsa.status, 404);
+});
+
+// --- Editarea și ștergerea facturilor ---
+
+test("factura se editează (client, dată, cantități, produse) cu stocul ajustat, apoi se șterge cu stocul refăcut", async () => {
+  const { token } = await login("antonia@vycprod.local");
+  const stoc = async (id) => (await cerere(`/catalog/${id}`)).body.stocCantitate;
+  const s499 = await stoc(499);
+  const s498 = await stoc(498);
+
+  const creata = await cerere("/facturi", {
+    token,
+    method: "POST",
+    body: { client: { nume: "Test Editare", telefon: "0700000000" }, produse: [{ id_produs: 499, cantitate: 1 }] },
+  });
+  assert.equal(creata.status, 201);
+  const id = creata.body.id;
+  assert.equal(await stoc(499), s499 - 1);
+
+  const edit = await cerere(`/facturi/${id}`, {
+    token,
+    method: "PUT",
+    body: {
+      client: { nume: "Test Editat", telefon: "0711111111", email: "t@exemplu.ro" },
+      data: "2026-12-01",
+      produse: [
+        { id_produs: 499, cantitate: 3 },
+        { id_produs: 498, cantitate: 2 },
+      ],
+    },
+  });
+  assert.equal(edit.status, 200);
+  assert.equal(edit.body.client_nume, "Test Editat");
+  assert.equal(edit.body.linii.length, 2);
+  assert.equal(await stoc(499), s499 - 3);
+  assert.equal(await stoc(498), s498 - 2);
+  const pret = (l) => l.pret_unitar * l.cantitate;
+  assert.equal(edit.body.total, Math.round(edit.body.linii.reduce((s, l) => s + pret(l), 0)));
+  assert.match(String(edit.body.data), /^2026-1[12]-/);
+
+  const preaMult = await cerere(`/facturi/${id}`, {
+    token,
+    method: "PUT",
+    body: { produse: [{ id_produs: 499, cantitate: s499 + 1000 }] },
+  });
+  assert.equal(preaMult.status, 409);
+  assert.equal(await stoc(499), s499 - 3);
+
+  const fara = await cerere(`/facturi/${id}`, { token, method: "PUT", body: { produse: [] } });
+  assert.equal(fara.status, 400);
+
+  const del = await cerere(`/facturi/${id}`, { token, method: "DELETE" });
+  assert.equal(del.status, 204);
+  assert.equal(await stoc(499), s499);
+  assert.equal(await stoc(498), s498);
+  assert.equal((await cerere(`/facturi/${id}`, { token })).status, 404);
+});
+
+test("cumpărătorul nu poate edita sau șterge facturi", async () => {
+  const { token } = await login("ana@vycprod.local");
+  assert.equal((await cerere("/facturi/1", { token, method: "PUT", body: { produse: [] } })).status, 403);
+  assert.equal((await cerere("/facturi/1", { token, method: "DELETE" })).status, 403);
+  assert.equal((await cerere("/clienti/1", { token, method: "DELETE" })).status, 403);
+});

@@ -319,6 +319,8 @@ Site-ul arată și funcționează acum ca un magazin online real, cu două tipur
 - **Cumpărător (client):** vede catalogul fără cont, filtrează după categorie și după mașina lui, adaugă în coș; la „Finalizează comanda” intră în cont și revine cu coșul neschimbat.
 - **Administrator:** pe lângă magazin, are zona **Gestiune** (`/gestiune`): Panou cu cifre, Piesele mele, Facturi (cu tipărire), Clienți, Furnizori și Jurnal. Butoanele de modificare apar doar pe piesele proprii.
 
+În Gestiune, listele (facturi, clienți, furnizori, jurnal) ocupă toată lățimea și au câte 20 de rânduri pe pagină. Un client se poate șterge doar dacă nu are facturi, iar un furnizor doar dacă nicio piesă nu îl folosește. O factură se deschide într-o fereastră din care se tipărește, se editează (client, dată, produse, cantități; stocul se ajustează cu diferența și nu poate fi depășit) sau se șterge (piesele revin în stoc).
+
 Rolul este scris în token și verificat în server: rutele de gestiune (`/piese`, `/clienti`, `/furnizori`, `/log`, `GET /facturi`) răspund **403** unui cumpărător, iar catalogul public (`GET /catalog`, `GET /catalog/:id`) nu cere token.
 
 ### Conturi demo (parola pentru toate: `parola123`)
@@ -354,4 +356,5 @@ Testele verifică rolurile (403 pentru cumpărător, 200 pentru administrator), 
 | S13-R6 | guest cart survives login and the order is placed | frontend/src/components/CartSidebar.jsx, frontend/src/pages/LoginPage.jsx | add 2 pieces logged out → Finalizează comanda → log in as Ana |
 | S13-R7 | a client cannot open Gestiune | frontend/src/auth/AdminRoute.jsx | as Ana open `/gestiune/facturi` → back to catalog |
 | S13-R8 | one column under 700px, visible focus, readable dark theme | frontend/src/index.css | 600px width, Tab, theme button |
-| S13-R9 | README Etapa 13 section + AI log | README.md, ai-log/etapa-13.md | read |
+| S13-R9 | client with invoices / supplier in use cannot be deleted (409); invoice edit adjusts stock, invoice delete restores it | backend/src/routes/clienti.js, furnizori.js, facturi.js | `cd backend && npm test` |
+| S13-R10 | README Etapa 13 section + AI log | README.md, ai-log/etapa-13.md | read |

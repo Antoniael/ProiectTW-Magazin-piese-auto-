@@ -92,3 +92,26 @@
     border-radius: 20px 20px 0 0;
   }
 }
+
+.xl { max-width: 1000px; }
+
+/* La tipărire, fereastra deschisă (ex. o factură) devine pagina tipărită */
+@media print {
+  .backdrop {
+    position: static;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+  .panel {
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+    border-radius: 0;
+    animation: none;
+  }
+  .close {
+    display: none;
+  }
+}

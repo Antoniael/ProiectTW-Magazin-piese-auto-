@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { pool } from "../db.js";
+import { parseId } from "../validation.js";
 
 const router = Router();
 
@@ -38,6 +39,25 @@ router.post("/", async (req, res) => {
     [result.insertId]
   );
   res.status(201).json(rows[0]);
+});
+
+// DELETE /furnizori/:id (doar dacă nicio piesă nu îl folosește)
+router.delete("/:id", async (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) return res.status(400).json({ error: "Id furnizor invalid" });
+
+  const [exista] = await pool.query(`SELECT id_furnizor FROM furnizori WHERE id_furnizor = ?`, [id]);
+  if (exista.length === 0) return res.status(404).json({ error: "Furnizorul nu există" });
+
+  const [[{ nr }]] = await pool.query(`SELECT COUNT(*) AS nr FROM produse WHERE id_furnizor = ?`, [id]);
+  if (Number(nr) > 0) {
+    return res.status(409).json({
+      error: `Furnizorul este folosit de ${nr} ${Number(nr) === 1 ? "piesă" : "piese"} și nu poate fi șters`,
+    });
+  }
+
+  await pool.query(`DELETE FROM furnizori WHERE id_furnizor = ?`, [id]);
+  res.status(204).end();
 });
 
 export default router;

@@ -11,6 +11,12 @@
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+/* Rând de administrare (Gestiune → Piesele mele): ultima coloană se lărgește
+   cât au nevoie comutatorul, „Editează” și „Șterge”, fără să intre peste preț */
+.rowAdmin {
+  grid-template-columns: 72px minmax(0, 1fr) 170px 130px auto;
+}
+
 .row:hover {
   border-color: var(--line-2);
   box-shadow: 0 6px 20px rgba(28, 21, 48, 0.08);
@@ -116,6 +122,9 @@
   .row {
     grid-template-columns: 72px minmax(0, 1fr) 130px 170px;
   }
+  .rowAdmin {
+    grid-template-columns: 72px minmax(0, 1fr) 130px auto;
+  }
   .stock {
     display: none;
   }
@@ -156,6 +165,14 @@
   .actions {
     flex: 1;
     max-width: 220px;
+  }
+  .rowAdmin .actions {
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .rowAdmin .actions > * {
+    flex: 0 0 auto;
   }
   .actions > * {
     flex: 1;

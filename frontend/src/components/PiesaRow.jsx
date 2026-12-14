@@ -45,7 +45,7 @@ export default function PiesaRow({ piesa, esteProprie = false, ascundeAdmin = fa
   );
 
   return (
-    <li className={`${styles.row} ${!piesa.inStoc ? "done" : ""}`} data-testid="item" data-id={piesa.id}>
+    <li className={`${styles.row} ${esteProprie && !ascundeAdmin ? styles.rowAdmin : ""} ${!piesa.inStoc ? "done" : ""}`} data-testid="item" data-id={piesa.id}>
       <CategoryIcon categorieId={piesa.categorie_id} />
 
       <div className={styles.info}>
