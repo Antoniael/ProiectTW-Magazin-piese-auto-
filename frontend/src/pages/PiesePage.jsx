@@ -280,6 +280,7 @@ export default function PiesePage() {
             <PiesaList
               piese={vizibile}
               estePropriu={estePropriu}
+              ascundeAdmin
               onToggle={handleToggle}
               onDelete={setDeSters}
             />
