@@ -108,3 +108,30 @@ test("Antonia primește 404 pe piesa Adinei și invers", async () => {
   assert.equal((await cerere("/piese/1", { token: adina.token })).status, 404);
   assert.equal((await cerere("/piese/502", { token: adina.token })).status, 200);
 });
+
+// --- Catalog public ---
+
+test("catalog fără token întoarce toate piesele, cu proprietarul", async () => {
+  const r = await cerere("/catalog");
+  assert.equal(r.status, 200);
+  assert.ok(r.body.length >= 502, `doar ${r.body.length} piese`);
+  assert.ok(r.body.every((p) => typeof p.user_id === "number"));
+});
+
+test("catalog conține piese ale ambelor admine", async () => {
+  const r = await cerere("/catalog");
+  const proprietari = new Set(r.body.map((p) => p.user_id));
+  assert.ok(proprietari.has(156) && proprietari.has(157));
+});
+
+test("catalog/:id întoarce piesa Adinei fără token", async () => {
+  const r = await cerere("/catalog/502");
+  assert.equal(r.status, 200);
+  assert.equal(r.body.id, 502);
+  assert.equal(r.body.user_id, 157);
+});
+
+test("catalog/99999 → 404, catalog/abc → 400", async () => {
+  assert.equal((await cerere("/catalog/99999")).status, 404);
+  assert.equal((await cerere("/catalog/abc")).status, 400);
+});

@@ -7,10 +7,11 @@ const router = Router();
 // Regula de proprietate: fiecare interogare filtrează după req.user.id,
 // adică după id-ul din token, niciodată după un user_id trimis de client.
 
-const isLegacySchema = () => process.env.DB_NAME === "inventory_system";
+export const isLegacySchema = () => process.env.DB_NAME === "inventory_system";
 
-const SELECT_LEGACY = `
+export const SELECT_LEGACY = `
   SELECT p.id_produs AS id,
+         p.user_id,
          p.denumire AS titlu,
          p.stoc AS stocCantitate,
          (p.stoc > 0) AS inStoc,
@@ -27,8 +28,8 @@ const SELECT_LEGACY = `
   LEFT JOIN furnizori f ON f.id_furnizor = p.id_furnizor
 `;
 
-const SELECT_STANDARD = `
-  SELECT p.id, p.titlu, p.inStoc, p.tip, p.pret, p.categorie_id,
+export const SELECT_STANDARD = `
+  SELECT p.id, p.user_id, p.titlu, p.inStoc, p.tip, p.pret, p.categorie_id,
          c.nume AS categorie_nume, p.created_at
   FROM piese p
   LEFT JOIN categorii c ON c.id = p.categorie_id
@@ -50,7 +51,7 @@ function deduceTip(row) {
   return "motor";
 }
 
-function mapPiesa(row) {
+export function mapPiesa(row) {
   if (!isLegacySchema()) {
     return {
       ...row,
@@ -61,6 +62,7 @@ function mapPiesa(row) {
   }
   return {
     id: row.id,
+    user_id: row.user_id,
     titlu: row.titlu,
     inStoc: Boolean(row.inStoc),
     stocCantitate: Number(row.stocCantitate ?? 0),

@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import pieseRouter from "./routes/piese.js";
+import catalogRouter from "./routes/catalog.js";
 import categoriiRouter from "./routes/categorii.js";
 import furnizoriRouter from "./routes/furnizori.js";
 import clientiRouter from "./routes/clienti.js";
@@ -25,6 +26,8 @@ app.get("/health", (req, res) => {
 app.use("/auth", authRouter);
 
 // Rute protejate: cer un token JWT valid
+// Catalogul magazinului: public, doar citire
+app.use("/catalog", catalogRouter);
 app.use("/piese", requireAuth, requireAdmin, pieseRouter);
 app.use("/categorii", categoriiRouter);
 app.use("/furnizori", requireAuth, requireAdmin, furnizoriRouter);
