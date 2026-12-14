@@ -1,7 +1,7 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import CartProvider from "./context/CartProvider.jsx";
 import Layout from "./components/Layout.jsx";
-import ProtectedRoute from "./auth/ProtectedRoute.jsx";
+import AdminRoute from "./auth/AdminRoute.jsx";
 import PiesePage from "./pages/PiesePage.jsx";
 import PiesaDetaliuPage from "./pages/PiesaDetaliuPage.jsx";
 import FacturiPage from "./pages/FacturiPage.jsx";
@@ -16,18 +16,23 @@ export default function App() {
     <CartProvider>
       <Routes>
         <Route element={<Layout />}>
-          {/* Publice */}
+          {/* Magazinul: public */}
+          <Route path="/" element={<PiesePage />} />
+          <Route path="/piese/:id" element={<PiesaDetaliuPage />} />
           <Route path="/despre" element={<DesprePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
-          {/* Private: doar pentru utilizatori autentificați */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<PiesePage />} />
-            <Route path="/piese/:id" element={<PiesaDetaliuPage />} />
-            <Route path="/facturi" element={<FacturiPage />} />
-            <Route path="/parteneri" element={<ParteneriPage />} />
+          {/* Gestiune: doar administratori */}
+          <Route element={<AdminRoute />}>
+            <Route path="/gestiune" element={<Navigate to="/gestiune/facturi" replace />} />
+            <Route path="/gestiune/facturi" element={<FacturiPage />} />
+            <Route path="/gestiune/clienti" element={<ParteneriPage />} />
           </Route>
+
+          {/* Adresele vechi duc în noua zonă de gestiune */}
+          <Route path="/facturi" element={<Navigate to="/gestiune/facturi" replace />} />
+          <Route path="/parteneri" element={<Navigate to="/gestiune/clienti" replace />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
