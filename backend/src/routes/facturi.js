@@ -26,6 +26,14 @@ router.get("/", requireAdmin, async (req, res) => {
   res.json(rows);
 });
 
+// GET /facturi/rezumat (cifrele întregului magazin: lista de mai sus arată doar ultimele 100)
+router.get("/rezumat", requireAdmin, async (req, res) => {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS numar, COALESCE(SUM(total), 0) AS total FROM facturi`
+  );
+  res.json({ numar: Number(rows[0].numar), total: Number(rows[0].total) });
+});
+
 // GET /facturi/:id (detalii factură + liniile din comenzi)
 router.get("/:id", requireAdmin, async (req, res) => {
   const id = parseId(req.params.id);
@@ -114,7 +122,7 @@ router.post("/", async (req, res) => {
       }
 
       const [pRows] = await conn.query(
-        `SELECT id_produs, denumire, pret, stoc FROM produse WHERE id_produs = ?`,
+        `SELECT id_produs, denumire, pret, stoc FROM produse WHERE id_produs = ? FOR UPDATE`,
         [idProdus]
       );
       if (pRows.length === 0) {
@@ -123,6 +131,13 @@ router.post("/", async (req, res) => {
       }
 
       const prod = pRows[0];
+      // Nu se vinde mai mult decât există în stoc (rândul e blocat până la commit)
+      if (Number(prod.stoc ?? 0) < cantitate) {
+        await conn.rollback();
+        return res.status(409).json({
+          error: `Stoc insuficient pentru „${prod.denumire}”: mai sunt ${Number(prod.stoc ?? 0)} buc.`,
+        });
+      }
       totalCalculat += Number(prod.pret) * cantitate;
       liniiValidate.push({ idProdus, cantitate, stocCurent: Number(prod.stoc ?? 0) });
     }

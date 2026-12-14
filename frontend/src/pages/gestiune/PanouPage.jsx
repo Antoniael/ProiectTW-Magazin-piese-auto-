@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchFacturi, fetchPiese } from "../../api.js";
+import { fetchFacturi, fetchPiese, fetchRezumatFacturi } from "../../api.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { PRAG_STOC_REDUS } from "../../constants.js";
 import { formatData, formatPret } from "../../lib/piesa.js";
@@ -13,9 +13,9 @@ export default function PanouPage() {
 
   useEffect(() => {
     let ignore = false;
-    Promise.all([fetchPiese(), fetchFacturi()])
-      .then(([piese, facturi]) => {
-        if (!ignore) setDate({ piese, facturi });
+    Promise.all([fetchPiese(), fetchFacturi(), fetchRezumatFacturi()])
+      .then(([piese, facturi, rezumat]) => {
+        if (!ignore) setDate({ piese, facturi, rezumat });
       })
       .catch((err) => {
         if (!ignore) setError(err.message);
@@ -34,11 +34,10 @@ export default function PanouPage() {
   }
   if (!date) return <p className="info">Se încarcă panoul...</p>;
 
-  const { piese, facturi } = date;
+  const { piese, facturi, rezumat } = date;
   const inStoc = piese.filter((p) => p.inStoc).length;
   const redus = piese.filter((p) => p.inStoc && (p.stocCantitate ?? 0) > 0 && p.stocCantitate < PRAG_STOC_REDUS).length;
   const epuizate = piese.length - inStoc;
-  const vanzari = facturi.reduce((s, f) => s + Number(f.total ?? 0), 0);
   const ultimele = [...facturi].sort((a, b) => b.id - a.id).slice(0, 5);
 
   return (
@@ -77,11 +76,11 @@ export default function PanouPage() {
       <div className={styles.stats}>
         <div className={styles.stat}>
           <span>Facturi emise</span>
-          <strong>{facturi.length}</strong>
+          <strong>{rezumat.numar}</strong>
         </div>
         <div className={`${styles.stat} ${styles.brandStat}`}>
           <span>Total vânzări</span>
-          <strong>{formatPret(vanzari)}</strong>
+          <strong>{formatPret(rezumat.total)}</strong>
         </div>
       </div>
 

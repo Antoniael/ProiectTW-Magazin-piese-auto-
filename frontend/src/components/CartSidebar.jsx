@@ -25,6 +25,12 @@ export default function CartSidebar() {
   } = useCart();
   const { showToast } = useToast();
   const panelRef = useRef(null);
+  // closeCart e recreată la fiecare randare a coșului; o ținem separat ca efectul de focus
+  // să ruleze doar la deschidere/închidere, nu după fiecare +/−
+  const closeCartRef = useRef(closeCart);
+  useEffect(() => {
+    closeCartRef.current = closeCart;
+  }, [closeCart]);
 
   const [clienti, setClienti] = useState([]);
   const [clientIdSelectat, setClientIdSelectat] = useState("");
@@ -64,7 +70,7 @@ export default function CartSidebar() {
       if (e.key === "Escape") {
         setComandaConfirmata(null);
         setEroare("");
-        closeCart();
+        closeCartRef.current();
       }
     }
     window.addEventListener("keydown", handleKeyDown);
@@ -73,7 +79,7 @@ export default function CartSidebar() {
       document.body.style.overflow = overflow;
       if (anterior instanceof HTMLElement) anterior.focus();
     };
-  }, [isOpen, closeCart]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
