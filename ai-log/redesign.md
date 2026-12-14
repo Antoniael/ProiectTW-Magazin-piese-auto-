@@ -1,4 +1,4 @@
-# Stage 13: AI log
+# Redesign: AI log
 
 ## Tools
 - Claude Code (asistent AI în terminal)

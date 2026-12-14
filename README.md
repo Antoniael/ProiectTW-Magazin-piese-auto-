@@ -272,7 +272,7 @@ cd frontend && npm install && npm run dev
 ## Stage 11: authentication
 Înregistrare (`/register`), autentificare (`/login`) și ieșire din cont cu parole hash-uite (`bcryptjs`) și token-uri JWT (`jsonwebtoken`). Rutele protejate ale serverului verifică token-ul prin middleware-ul `requireAuth`, iar fiecare piesă aparține utilizatorului care a creat-o (`user_id` vine exclusiv din `req.user.id`, niciodată din corpul cererii).
 - Conturi demo: `ana@vycprod.local` și `bogdan@vycprod.local` (parola: `parola123`).
-- Din Etapa 13, piesele aparțin celor două administratoare: **Antonia** (`antonia@vycprod.local`) și **Adina** (`adina@vycprod.local`); Ana și Bogdan sunt cumpărători. Verificările S11-R4 și S11-R5 se fac acum cu Antonia vs. Adina.
+- După redesign, piesele aparțin celor două administratoare: **Antonia** (`antonia@vycprod.local`) și **Adina** (`adina@vycprod.local`); Ana și Bogdan sunt cumpărători. Verificările S11-R4 și S11-R5 se fac acum cu Antonia vs. Adina.
 
 ### Tabel de verificare - Etapa 11
 | ID | Requirement | Where (permalink) | How to check |
@@ -314,7 +314,7 @@ docker compose up --build
 
 ---
 
-## Etapa 13: redesign magazin și roluri
+## Redesign magazin și roluri
 Site-ul arată și funcționează acum ca un magazin online real, cu două tipuri de utilizatori:
 - **Cumpărător (client):** vede catalogul fără cont, filtrează după categorie și după mașina lui, adaugă în coș; la „Finalizează comanda” intră în cont și revine cu coșul neschimbat.
 - **Administrator:** pe lângă magazin, are zona **Gestiune** (`/gestiune`): Panou cu cifre, Piesele mele, Facturi (cu tipărire), Clienți, Furnizori și Jurnal. Butoanele de modificare apar doar pe piesele proprii.
@@ -345,16 +345,16 @@ npm test
 ```
 Testele verifică rolurile (403 pentru cumpărător, 200 pentru administrator), token-urile vechi fără rol, catalogul public și separarea pieselor între Antonia și Adina.
 
-### Tabel de verificare - Etapa 13
+### Tabel de verificare - Redesign
 | ID | Requirement | Where (permalink) | How to check |
 | :--- | :--- | :--- | :--- |
-| S13-R1 | a client gets 403 on management routes, an admin gets 200 | backend/src/middleware/auth.js (requireAdmin), backend/src/app.js | `cd backend && npm test` |
-| S13-R2 | the catalog is public (no token) | backend/src/routes/catalog.js | open `/` logged out; `curl localhost:3001/catalog` |
-| S13-R3 | all required data-testid are on `/` for a logged-in admin, without clicks | frontend/src/pages/PiesePage.jsx (Modal keepMounted) | log in as Antonia, run the testid script in the console |
-| S13-R4 | Antonia gets 404 on Adina's piece and the other way round | backend/src/routes/piese.js (loadPiesa) | `GET /piese/502` with Antonia's token, `GET /piese/1` with Adina's |
-| S13-R5 | admin buttons only on the admin's own pieces | frontend/src/components/PiesaRow.jsx, frontend/src/pages/PiesaDetaliuPage.jsx | as Antonia, pieces 502/503 show „În coș” |
-| S13-R6 | guest cart survives login and the order is placed | frontend/src/components/CartSidebar.jsx, frontend/src/pages/LoginPage.jsx | add 2 pieces logged out → Finalizează comanda → log in as Ana |
-| S13-R7 | a client cannot open Gestiune | frontend/src/auth/AdminRoute.jsx | as Ana open `/gestiune/facturi` → back to catalog |
-| S13-R8 | one column under 700px, visible focus, readable dark theme | frontend/src/index.css | 600px width, Tab, theme button |
-| S13-R9 | client with invoices / supplier in use cannot be deleted (409); invoice edit adjusts stock, invoice delete restores it | backend/src/routes/clienti.js, furnizori.js, facturi.js | `cd backend && npm test` |
-| S13-R10 | README Etapa 13 section + AI log | README.md, ai-log/etapa-13.md | read |
+| RD-R1 | a client gets 403 on management routes, an admin gets 200 | backend/src/middleware/auth.js (requireAdmin), backend/src/app.js | `cd backend && npm test` |
+| RD-R2 | the catalog is public (no token) | backend/src/routes/catalog.js | open `/` logged out; `curl localhost:3001/catalog` |
+| RD-R3 | all required data-testid are on `/` for a logged-in admin, without clicks | frontend/src/pages/PiesePage.jsx (Modal keepMounted) | log in as Antonia, run the testid script in the console |
+| RD-R4 | Antonia gets 404 on Adina's piece and the other way round | backend/src/routes/piese.js (loadPiesa) | `GET /piese/502` with Antonia's token, `GET /piese/1` with Adina's |
+| RD-R5 | admin buttons only on the admin's own pieces | frontend/src/components/PiesaRow.jsx, frontend/src/pages/PiesaDetaliuPage.jsx | as Antonia, pieces 502/503 show „În coș” |
+| RD-R6 | guest cart survives login and the order is placed | frontend/src/components/CartSidebar.jsx, frontend/src/pages/LoginPage.jsx | add 2 pieces logged out → Finalizează comanda → log in as Ana |
+| RD-R7 | a client cannot open Gestiune | frontend/src/auth/AdminRoute.jsx | as Ana open `/gestiune/facturi` → back to catalog |
+| RD-R8 | one column under 700px, visible focus, readable dark theme | frontend/src/index.css | 600px width, Tab, theme button |
+| RD-R9 | client with invoices / supplier in use cannot be deleted (409); invoice edit adjusts stock, invoice delete restores it | backend/src/routes/clienti.js, furnizori.js, facturi.js | `cd backend && npm test` |
+| RD-R10 | README redesign section + AI log | README.md, ai-log/redesign.md | read |

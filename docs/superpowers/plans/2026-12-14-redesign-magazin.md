@@ -60,7 +60,7 @@
 - Modify `LoginPage.jsx`, `RegisterPage.jsx`, `AuthForm.module.css`.
 - Create `frontend/src/pages/gestiune/GestiuneLayout.jsx` + `.module.css`, `PanouPage.jsx`, `PieseleMelePage.jsx`, `ClientiPage.jsx`, `FurnizoriPage.jsx`, `JurnalPage.jsx`; Move `FacturiPage.jsx` → `pages/gestiune/FacturiPage.jsx`; Delete `ParteneriPage.jsx`.
 - Modify `DesprePage.jsx`, `NotFoundPage.jsx`.
-- Modify `README.md`; Create `ai-log/etapa-13.md`.
+- Modify `README.md`; Create `ai-log/redesign.md`.
 
 ---
 
@@ -262,14 +262,14 @@ git commit -m "Backend: rol in token, requireAdmin pe rutele de gestiune"
 
 **Files:**
 - Modify: `frontend/src/pages/DesprePage.jsx`, `NotFoundPage.jsx`, `README.md`
-- Create: `ai-log/etapa-13.md`
+- Create: `ai-log/redesign.md`
 
 - [ ] **Step 1: Restilizează** Despre (același conținut) și 404 (`not-found`, buton „Înapoi la catalog”).
-- [ ] **Step 2: README** — secțiune „Etapa 13: redesign magazin și roluri” cu: conturi demo (Antonia/Adina admin, Ana client), pasul de resetare `docker compose down -v` + `docker compose up -d --build` (șterge datele adăugate manual), cum se rulează `npm test` în backend, tabel de verificare S13 (roluri 403, catalog public, testid-uri pe `/` ca Antonia, Antonia vs. Adina 404). Actualizează rândurile S11 care menționau Ana vs. Bogdan → Antonia vs. Adina. `ai-log/etapa-13.md` în formatul celorlalte jurnale.
+- [ ] **Step 2: README** — secțiune „Redesign magazin și roluri” cu: conturi demo (Antonia/Adina admin, Ana client), pasul de resetare `docker compose down -v` + `docker compose up -d --build` (șterge datele adăugate manual), cum se rulează `npm test` în backend, tabel de verificare RD (roluri 403, catalog public, testid-uri pe `/` ca Antonia, Antonia vs. Adina 404). Actualizează rândurile S11 care menționau Ana vs. Bogdan → Antonia vs. Adina. `ai-log/redesign.md` în formatul celorlalte jurnale.
 - [ ] **Step 3: Verificare finală completă**
   - `cd backend && npm test` → toate PASS.
   - `cd frontend && npm run lint && npm run build && node --test src/lib/` → fără erori.
   - Browser, temă luminoasă și întunecată, la 1440px și la 600px: `/`, `/piese/1`, coș, `/login`, `/register`, `/despre`, `/xyz` (404), toate paginile `/gestiune/*`. Focus vizibil cu Tab pe antet, rânduri, ferestre. Nicio eroare în consolă.
   - Scriptul de testid-uri din Task 5 Step 3 pe `/` (Antonia) → `[]`; pe `/piese/1` (Antonia) pentru `detail`, `detail-title`, `detail-edit`, `detail-delete` → `[]`.
   - `grep -ri "e11d74\|cta\b\|MariaDB" frontend/src` → nicio apariție vizibilă utilizatorului.
-- [ ] **Step 4: Commit** `git commit -m "Etapa 13: redesign magazin, roluri si gestiune"`.
+- [ ] **Step 4: Commit** `git commit -m "Redesign magazin, roluri si gestiune"`.
