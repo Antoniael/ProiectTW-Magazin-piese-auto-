@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TIPURI, MODELE_PE_MARCA, ETICHETE_MARCA } from "../constants.js";
+import styles from "./PiesaForm.module.css";
 
 const TITLU_MAX = 100;
 const GOL = {
@@ -110,8 +111,8 @@ export default function PiesaForm({
   }
 
   return (
-    <form className="item-form" onSubmit={handleSubmit} noValidate data-testid="form">
-      <label>
+    <form className={styles.form} onSubmit={handleSubmit} noValidate data-testid="form">
+      <label className={styles.full}>
         Denumire piesă
         <input
           type="text"
@@ -234,7 +235,7 @@ export default function PiesaForm({
       </label>
 
       {arataStatus && (
-        <label className="checkbox-row">
+        <label className={`checkbox ${styles.full}`}>
           <input
             type="checkbox"
             checked={inStoc}
@@ -246,14 +247,14 @@ export default function PiesaForm({
       )}
 
       {eroare && (
-        <p className="error" data-testid="form-error">
+        <p className={`error ${styles.full}`} data-testid="form-error">
           {eroare}
         </p>
       )}
 
       <button
         type="submit"
-        className="submit-btn"
+        className={`btn btn-primary btn-lg ${styles.full}`}
         disabled={trimite}
         data-testid="form-submit"
       >

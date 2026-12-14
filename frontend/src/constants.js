@@ -6,6 +6,21 @@ export const TIPURI = [
   { value: "caroserie", label: "Caroserie" },
 ];
 
+// Categoriile magazinului (id-urile din tabelul `categorii`)
+export const CATEGORII = [
+  { id: 1, label: "Sistem frânare" },
+  { id: 2, label: "Filtre" },
+  { id: 3, label: "Suspensie" },
+  { id: 4, label: "Motor" },
+  { id: 5, label: "Iluminare" },
+  { id: 6, label: "Baterii" },
+];
+
+export const ETICHETA_CATEGORIE = Object.fromEntries(CATEGORII.map((c) => [c.id, c.label]));
+
+// Sub această cantitate stocul este considerat redus
+export const PRAG_STOC_REDUS = 5;
+
 export const ETICHETE_TIP = Object.fromEntries(
   TIPURI.map((p) => [p.value, p.label])
 );

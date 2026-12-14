@@ -1,79 +1,394 @@
-.header {
-  background: var(--header-bg);
-  color: #fff;
-  border-bottom: 2px solid var(--accent);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-}
-
-.inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 16px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.logo {
-  font-size: 1.5rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #fff;
-  letter-spacing: -0.5px;
-}
-
-.nav {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.link {
-  color: #fff;
-  text-decoration: none;
-  padding: 8px 16px;
-  border-radius: 8px;
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 300;
+  padding: 10px 16px;
+  background: var(--brand);
+  color: var(--brand-on);
+  border-radius: var(--radius-sm);
   font-weight: 600;
-  font-size: 0.95rem;
-  opacity: 0.85;
-  transition: all 0.2s ease;
+}
+.skip:focus {
+  left: 16px;
 }
 
-.link:hover {
-  opacity: 1;
-  background: rgba(255, 255, 255, 0.15);
+/* ---------- Antet ---------- */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 
-.active {
-  opacity: 1;
-  background: var(--accent);
-  color: #2d2640 !important;
+.bar1Inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 80px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.brand:hover {
+  text-decoration: none;
+}
+
+.brandMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--brand);
+  color: var(--brand-on);
+}
+
+.brandName {
+  font-family: var(--f-head);
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.brandName span {
+  color: var(--brand-ink);
+}
+
+.search {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.search input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 48px 12px 50px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--fs-body);
+}
+.search input::placeholder {
+  color: var(--ink-3);
+}
+.search input:focus {
+  outline: none;
+  border-color: var(--brand);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--brand-tint);
+}
+
+.searchIcon {
+  position: absolute;
+  left: 18px;
+  color: var(--ink-3);
+  pointer-events: none;
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
-.main {
-  max-width: 1200px;
-  margin: 32px auto;
-  padding: 0 20px;
-  flex: 1;
+.car {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--car);
+}
+.carText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  font-weight: 700;
+  font-size: var(--fs-tiny);
+  color: var(--ink);
+}
+.carText small {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.carClear {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.carClear:hover {
+  background: var(--line);
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.iconBtn:hover {
+  background: var(--surface-2);
+}
+
+.account {
+  position: relative;
+}
+
+.accountBtn,
+.loginLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 14px 6px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.loginLink {
+  padding-left: 14px;
+}
+.accountBtn:hover,
+.loginLink:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--brand-tint);
+  color: var(--brand-ink);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.accountMenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 240px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  z-index: 10;
+}
+.accountMenu[hidden] {
+  display: none;
+}
+
+.accountWho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.accountWho span:not(:global(.badge)) {
+  color: var(--ink-3);
+  font-size: var(--fs-tiny);
+  margin-bottom: 6px;
+}
+
+.accountItem {
+  display: block;
   width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font-weight: 500;
+  cursor: pointer;
+}
+.accountItem:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.cartBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 18px 6px 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  color: var(--brand-on);
+  font-weight: 700;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.cartBtn:hover {
+  background: var(--brand-hover);
+}
+
+.cartCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-on);
+  color: var(--brand);
+  font-size: 14px;
+}
+
+/* ---------- Bara 2 ---------- */
+
+.bar2 {
+  border-top: 1px solid var(--line);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  overflow-x: auto;
+}
+
+.navLink {
+  position: relative;
+  padding: 14px 14px;
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+.navLink:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+.navActive {
+  color: var(--brand-ink);
+}
+.navActive::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--brand);
+}
+
+/* ---------- Conținut și subsol ---------- */
+
+.main {
+  flex: 1;
 }
 
 .footer {
-  text-align: center;
-  color: var(--muted);
-  padding: 24px 20px;
-  border-top: 1px solid var(--border);
-  margin-top: auto;
-  font-size: 0.9rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+
+.footerInner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  flex-wrap: wrap;
+}
+.footerInner strong {
+  color: var(--ink);
+}
+
+.footerLinks {
+  display: flex;
+  gap: 20px;
+}
+
+/* ---------- Ecrane mai mici ---------- */
+
+@media (max-width: 1100px) {
+  .carText small,
+  .accountLabel {
+    display: none;
+  }
+  .cartTotal {
+    display: none;
+  }
+  .accountBtn {
+    padding-right: 6px;
+  }
+}
+
+@media (max-width: 860px) {
+  .car {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .bar1Inner {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .brandName {
+    font-size: 21px;
+  }
+  .actions {
+    margin-left: auto;
+    gap: 8px;
+  }
+  .search {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .loginLink span {
+    display: none;
+  }
+  .loginLink {
+    padding: 6px 12px;
+  }
 }

@@ -1,0 +1,192 @@
+/* Stiluri comune paginilor din Gestiune */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.head h1 {
+  margin: 0;
+  font-size: var(--fs-h1);
+}
+.head p {
+  margin: 4px 0 0;
+  color: var(--ink-3);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.stat span {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.stat strong {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--f-head);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ok strong { color: var(--ok); }
+.warn strong { color: var(--warn); }
+.out strong { color: var(--danger); }
+.brandStat strong { color: var(--brand-ink); }
+
+.sectionTitle {
+  font-size: var(--fs-h3);
+  margin: 0 0 14px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.toolbar :global(.input) {
+  flex: 1;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+.formGrid {
+  display: flex;
+  flex-direction: column;
+}
+.formGrid :global(.field) span {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.rowLink {
+  cursor: pointer;
+}
+.rowLink:hover td {
+  background: var(--surface-2);
+}
+.rowOn td,
+.rowOn:hover td {
+  background: var(--brand-tint);
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.num,
+:global(.table) .num {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+
+.invoiceMeta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 0 0 20px;
+}
+.invoiceMeta dt {
+  color: var(--ink-3);
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+}
+.invoiceMeta dd {
+  margin: 4px 0 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.invoiceTotal {
+  font-family: var(--f-head);
+  font-size: 22px;
+  color: var(--brand-ink);
+}
+
+
+/* Editorul de factură */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.editorGrid legend {
+  padding: 0;
+}
+.editor :global(.field) span {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.qtyInput {
+  width: 90px;
+  min-height: 42px;
+  padding: 6px 10px;
+  text-align: right;
+}
+.qtyInput + small {
+  display: block;
+}
+
+.addLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 12px;
+}
+.addLine > :global(.btn) {
+  margin-bottom: 16px;
+}
+
+.editorActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.invoiceActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 700px) {
+  .editorGrid,
+  .addLine {
+    grid-template-columns: 1fr;
+  }
+}

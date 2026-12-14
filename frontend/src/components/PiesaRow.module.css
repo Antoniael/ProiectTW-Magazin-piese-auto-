@@ -1,0 +1,180 @@
+.row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 190px 140px 190px;
+  align-items: center;
+  gap: 22px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+/* Rând de administrare (Gestiune → Piesele mele): ultima coloană se lărgește
+   cât au nevoie comutatorul, „Editează” și „Șterge”, fără să intre peste preț */
+.rowAdmin {
+  grid-template-columns: 72px minmax(0, 1fr) 170px 130px auto;
+}
+
+.row:hover {
+  border-color: var(--line-2);
+  box-shadow: 0 6px 20px rgba(28, 21, 48, 0.08);
+}
+
+.info {
+  min-width: 0;
+}
+
+.link {
+  color: inherit;
+}
+.link:hover {
+  text-decoration: none;
+}
+.link:hover .title {
+  color: var(--brand-ink);
+}
+
+.title {
+  margin: 0 0 4px;
+  font-size: var(--fs-title-item);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  margin: 0 0 4px;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+
+.car {
+  color: var(--car);
+  font-weight: 600;
+}
+
+.stock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stock small {
+  color: var(--ink-3);
+  font-size: var(--fs-tiny);
+}
+
+/* Prețul și butonul: pe desktop sunt coloane ale rândului, pe telefon un bloc comun */
+.buy {
+  display: contents;
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+.price strong {
+  font-family: var(--f-head);
+  font-size: var(--fs-price);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.price small {
+  color: var(--ink-3);
+  font-size: var(--fs-tiny);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.cart {
+  width: 100%;
+  min-height: 50px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.toggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brand);
+}
+
+@media (max-width: 1180px) {
+  .row {
+    grid-template-columns: 72px minmax(0, 1fr) 130px 170px;
+  }
+  .rowAdmin {
+    grid-template-columns: 72px minmax(0, 1fr) 130px auto;
+  }
+  .stock {
+    display: none;
+  }
+}
+
+/* Telefon: pictograma și numele sus, prețul și butonul dedesubt */
+@media (max-width: 700px) {
+  .row {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px 14px;
+    padding: 14px;
+  }
+  .row > :first-child {
+    width: 56px;
+    height: 56px;
+  }
+  .title {
+    white-space: normal;
+  }
+  .stock {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .buy {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .price {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .actions {
+    flex: 1;
+    max-width: 220px;
+  }
+  .rowAdmin .actions {
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .rowAdmin .actions > * {
+    flex: 0 0 auto;
+  }
+  .actions > * {
+    flex: 1;
+  }
+}

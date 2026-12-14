@@ -62,12 +62,23 @@ export function fetchMe() {
   return request("/auth/me");
 }
 
+// Catalogul public al magazinului (merge și fără cont)
+export function fetchCatalog() {
+  return request("/catalog");
+}
+
+export function fetchCatalogPiesa(id) {
+  return request(`/catalog/${id}`);
+}
+
+// Piesele administratorului logat (regula de proprietate)
 export function fetchPiese() {
   return request("/piese");
 }
 
+// Pagina de detaliu (S8-R4): citește piesa din catalogul public, ca să meargă și fără cont
 export function fetchPiesa(id) {
-  return request(`/piese/${id}`);
+  return fetchCatalogPiesa(id);
 }
 
 export function createPiesa(piesa) {
@@ -97,6 +108,11 @@ export function createFurnizor(furnizor) {
   return request("/furnizori", { method: "POST", body: JSON.stringify(furnizor) });
 }
 
+// Refuzat (409) dacă furnizorul e folosit de o piesă
+export function deleteFurnizor(id) {
+  return request(`/furnizori/${id}`, { method: "DELETE" });
+}
+
 export function fetchClienti() {
   return request("/clienti");
 }
@@ -105,12 +121,32 @@ export function createClient(client) {
   return request("/clienti", { method: "POST", body: JSON.stringify(client) });
 }
 
+// Refuzat (409) dacă clientul are facturi
+export function deleteClient(id) {
+  return request(`/clienti/${id}`, { method: "DELETE" });
+}
+
 export function fetchFacturi() {
   return request("/facturi");
 }
 
+// Numărul și valoarea tuturor facturilor (lista de facturi conține doar ultimele 100)
+export function fetchRezumatFacturi() {
+  return request("/facturi/rezumat");
+}
+
 export function fetchFactura(id) {
   return request(`/facturi/${id}`);
+}
+
+// { client: {nume, telefon, email}, data: "AAAA-LL-ZZ", produse: [{id_produs, cantitate}] }
+export function updateFactura(id, payload) {
+  return request(`/facturi/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+}
+
+// Anulează factura: piesele revin în stoc
+export function deleteFactura(id) {
+  return request(`/facturi/${id}`, { method: "DELETE" });
 }
 
 export function createFactura(payload) {

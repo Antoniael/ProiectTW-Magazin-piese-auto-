@@ -5540,4 +5540,28 @@ INSERT INTO `users` (`id_user`, `username`, `email`, `password_hash`, `role`, `c
 INSERT INTO `users` (`id_user`, `username`, `email`, `password_hash`, `role`, `created_at`) VALUES (154, 'Ana Demo', 'ana@vycprod.local', '$2b$10$IHMwJt.q3JSXASebXnSk7utEeJbOKLC3uLAQvWbuDCoxbnSv8tvCW', 'admin', '2026-12-07 10:37:54');
 INSERT INTO `users` (`id_user`, `username`, `email`, `password_hash`, `role`, `created_at`) VALUES (155, 'Bogdan Demo', 'bogdan@vycprod.local', '$2b$10$IHMwJt.q3JSXASebXnSk7utEeJbOKLC3uLAQvWbuDCoxbnSv8tvCW', 'vanzator', '2026-12-07 10:37:54');
 
+-- --------------------------------------------------------------------------
+-- Etapa 13: roluri magazin (admin / client), proprietari și categorii
+-- --------------------------------------------------------------------------
+
+-- Administratorii magazinului (parola: parola123, același hash ca la conturile demo)
+INSERT INTO `users` (`id_user`, `username`, `email`, `password_hash`, `role`) VALUES
+  (156, 'Antonia', 'antonia@vycprod.local', '$2b$10$IHMwJt.q3JSXASebXnSk7utEeJbOKLC3uLAQvWbuDCoxbnSv8tvCW', 'admin'),
+  (157, 'Adina', 'adina@vycprod.local', '$2b$10$IHMwJt.q3JSXASebXnSk7utEeJbOKLC3uLAQvWbuDCoxbnSv8tvCW', 'admin');
+
+-- Conturile demo Ana și Bogdan devin cumpărători
+UPDATE `users` SET `role` = 'client' WHERE `id_user` IN (154, 155);
+
+-- Piesele trec la administratori: ale Anei la Antonia, ale lui Bogdan la Adina
+UPDATE `produse` SET `user_id` = 156 WHERE `user_id` = 154;
+UPDATE `produse` SET `user_id` = 157 WHERE `user_id` = 155;
+
+-- Categoria fiecărei piese, dedusă din denumire
+UPDATE `produse` SET `id_categorie` = 1 WHERE `id_categorie` IS NULL AND `denumire` LIKE 'Plăcuțe Frână%';
+UPDATE `produse` SET `id_categorie` = 2 WHERE `id_categorie` IS NULL AND `denumire` LIKE 'Filtru%';
+UPDATE `produse` SET `id_categorie` = 3 WHERE `id_categorie` IS NULL AND `denumire` LIKE 'Amortizor%';
+UPDATE `produse` SET `id_categorie` = 4 WHERE `id_categorie` IS NULL AND `denumire` LIKE 'Ulei Motor%';
+UPDATE `produse` SET `id_categorie` = 5 WHERE `id_categorie` IS NULL AND (`denumire` LIKE 'Far%' OR `denumire` LIKE 'Stop%' OR `denumire` LIKE '%Ilumin%');
+UPDATE `produse` SET `id_categorie` = 6 WHERE `id_categorie` IS NULL AND `denumire` LIKE 'Baterie%';
+
 SET FOREIGN_KEY_CHECKS = 1;

@@ -1,14 +1,14 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext.jsx";
 
-// Înconjoară rutele private; trimite la /login și reține pagina cerută
-export default function ProtectedRoute() {
-  const { user, verificare } = useAuth();
+// Înconjoară rutele de gestiune: nelogat → login; cumpărător → catalog
+export default function AdminRoute() {
+  const { user, isAdmin, verificare } = useAuth();
   const location = useLocation();
 
   if (verificare) {
     return (
-      <div style={{ maxWidth: "600px", margin: "40px auto", padding: "0 20px" }}>
+      <div className="container page">
         <p className="info">Se verifică sesiunea...</p>
       </div>
     );
@@ -16,6 +16,10 @@ export default function ProtectedRoute() {
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  if (!isAdmin) {
+    return <Navigate to="/" replace />;
   }
 
   return <Outlet />;

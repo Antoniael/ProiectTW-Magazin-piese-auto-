@@ -2,54 +2,43 @@ import { useState, useEffect, useRef } from "react";
 import { NavLink, Outlet, Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { useCart } from "../context/cartContext.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useMasina } from "../lib/masina.js";
 import CartSidebar from "./CartSidebar.jsx";
+import styles from "./Layout.module.css";
+import LogoMark from "./ui/LogoMark.jsx";
 
 function temaInitiala() {
   try {
     const saved = localStorage.getItem("color-scheme");
     if (saved === "light" || saved === "dark") return saved;
   } catch {
-    // ignore storage errors
+    // ignoră erorile de stocare
   }
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function navClass({ isActive }) {
-  return isActive ? "ep-nav-link active" : "ep-nav-link";
+  return isActive ? `${styles.navLink} ${styles.navActive}` : styles.navLink;
 }
+
+const formatLei = (n) => `${Math.round(n).toLocaleString("ro-RO")} lei`;
 
 export default function Layout() {
   const [tema, setTema] = useState(temaInitiala);
   const { totalItems, totalPrice, toggleCart } = useCart();
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
+  const { eticheta: masinaEticheta, seteazaMasina } = useMasina();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchInputRef = useRef(null);
+  const [meniuCont, setMeniuCont] = useState(false);
+  const contRef = useRef(null);
 
+  const peCatalog = location.pathname === "/";
   const urlQuery = searchParams.get("q") ?? "";
   const [draftQuery, setDraftQuery] = useState("");
-  const headerQuery = location.pathname === "/" ? urlQuery : draftQuery;
-
-  // Shortcut `/` pentru focus rapid în bara de căutare (stil epiesa.ro)
-  useEffect(() => {
-    function onKeyDown(e) {
-      if (
-        e.key === "/" &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey &&
-        document.activeElement?.tagName !== "INPUT" &&
-        document.activeElement?.tagName !== "TEXTAREA" &&
-        document.activeElement?.tagName !== "SELECT"
-      ) {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  const headerQuery = peCatalog ? urlQuery : draftQuery;
 
   useEffect(() => {
     document.documentElement.dataset.theme = tema;
@@ -57,53 +46,46 @@ export default function Layout() {
     if (meta) meta.content = tema;
   }, [tema]);
 
+  // Închide meniul „Contul meu” la click în afară sau Esc
   useEffect(() => {
-    function onStorage(e) {
-      if (e.key === "color-scheme") {
-        setTema(
-          e.newValue === "light" || e.newValue === "dark"
-            ? e.newValue
-            : window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light"
-        );
-      }
+    if (!meniuCont) return undefined;
+    function onClick(e) {
+      if (!contRef.current?.contains(e.target)) setMeniuCont(false);
     }
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+    function onKey(e) {
+      if (e.key === "Escape") setMeniuCont(false);
+    }
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [meniuCont]);
 
   function handleTema() {
     setTema((prev) => {
       const next = prev === "dark" ? "light" : "dark";
-      const systemPref = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
+      const sistem = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       try {
-        if (next === systemPref) {
-          localStorage.removeItem("color-scheme");
-        } else {
-          localStorage.setItem("color-scheme", next);
-        }
+        if (next === sistem) localStorage.removeItem("color-scheme");
+        else localStorage.setItem("color-scheme", next);
       } catch {
-        // ignore storage errors
+        // ignoră erorile de stocare
       }
       return next;
     });
   }
 
   function handleLogout() {
+    setMeniuCont(false);
     logout();
-    navigate("/login");
+    navigate("/");
   }
 
   function handleSearchChange(val) {
-    if (location.pathname === "/") {
-      if (val.trim()) {
-        setSearchParams({ q: val }, { replace: true });
-      } else {
-        setSearchParams({}, { replace: true });
-      }
+    if (peCatalog) {
+      setSearchParams(val.trim() ? { q: val } : {}, { replace: true });
     } else {
       setDraftQuery(val);
     }
@@ -112,273 +94,181 @@ export default function Layout() {
   function handleSearchSubmit(e) {
     e.preventDefault();
     const q = headerQuery.trim();
-    if (location.pathname !== "/") {
+    if (!peCatalog) {
       setDraftQuery("");
       navigate(q ? `/?q=${encodeURIComponent(q)}` : "/");
-    } else if (q) {
-      setSearchParams({ q }, { replace: true });
-    } else {
-      setSearchParams({}, { replace: true });
     }
   }
 
-  const initials = user?.nume
-    ? user.nume
-        .split(" ")
-        .map((p) => p[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase()
-    : "U";
+  const initiale = user?.nume
+    ? user.nume.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase()
+    : "";
 
   return (
     <div className="site-wrapper">
-      {/* Nivel 1: Bară utilitară superioară */}
-      <div className="ep-utility-bar no-print">
-        <div className="ep-utility-inner">
-          <div className="ep-utility-left">
-            <span className="ep-utility-item">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="1" y="3" width="15" height="13" rx="2" />
-                <path d="M16 8h4l3 3v5h-7V8z" />
-                <circle cx="5.5" cy="18.5" r="2.5" />
-                <circle cx="18.5" cy="18.5" r="2.5" />
-              </svg>
-              Livrare rapidă 24–48h
-            </span>
-            <span className="ep-utility-item">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-              Garanție &amp; Retur 14 zile
-            </span>
-            <span className="ep-utility-item">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 8v4l2.5 2.5" />
-              </svg>
-              Verificare compatibilitate VIN
-            </span>
-          </div>
+      <a href="#continut" className={styles.skip}>
+        Sari la conținut
+      </a>
 
-          <div className="ep-utility-right">
-            <span className="ep-utility-item">
-              Suport: <span className="ep-utility-phone">0311.302.888</span>
-            </span>
-            <button
-              type="button"
-              className="ep-theme-btn"
-              onClick={handleTema}
-              aria-pressed={tema === "dark"}
-              title="Schimbă tema între Mod Luminos și Mod Întunecat"
-            >
-              {tema === "dark" ? (
-                <>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                  </svg>
-                  Mod luminos
-                </>
-              ) : (
-                <>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                  </svg>
-                  Mod întunecat
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Nivel 2: Bară principală sticky cu Brand, Căutare centrală și Coș */}
-      <header className="ep-main-header no-print">
-        <div className="ep-main-header-inner">
-          <Link to="/" className="ep-brand">
-            <span className="ep-brand-mark" aria-hidden="true">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-            </span>
-            <span className="ep-brand-text">
-              <span className="ep-brand-name">
-                VYC<span className="ep-brand-accent">PROD</span>
-                <span className="ep-brand-dot">.ro</span>
+      <header className={`${styles.header} no-print`}>
+        {/* Bara 1: logo, căutare, mașina, cont, temă, coș */}
+        <div className={styles.bar1}>
+          <div className={`container ${styles.bar1Inner}`}>
+            <Link to="/" className={styles.brand} aria-label="VYC PROD — pagina principală">
+              <span className={styles.brandMark} aria-hidden="true">
+                <LogoMark size={24} />
               </span>
-              <span className="ep-brand-sub">Piese Auto &amp; Gestiune</span>
-            </span>
-          </Link>
-
-          {user ? (
-            <form className="ep-header-search" onSubmit={handleSearchSubmit} role="search">
-              <span className="ep-header-search-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.3-4.3" />
-                </svg>
+              <span className={styles.brandName}>
+                VYC<span>PROD</span>
               </span>
+            </Link>
+
+            <form className={styles.search} onSubmit={handleSearchSubmit} role="search">
+              <svg className={styles.searchIcon} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5" />
+                <path d="m20.5 20.5-4.2-4.2" />
+              </svg>
               <input
                 ref={searchInputRef}
                 type="search"
                 value={headerQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder="Cod piesă, cod OE sau denumire (ex: plăcuțe frână, filtru)..."
-                aria-label="Căutare piese auto în catalog"
+                placeholder="Caută piesă, cod sau mașină…"
+                aria-label="Caută în catalogul de piese"
               />
-              {headerQuery ? (
-                <button
-                  type="button"
-                  className="ep-search-clear"
-                  onClick={() => handleSearchChange("")}
-                  aria-label="Șterge căutarea"
-                >
-                  &times;
-                </button>
-              ) : (
-                <span className="ep-search-kbd" title="Apasă / pentru căutare rapidă">
-                  /
+            </form>
+
+            <div className={styles.actions}>
+              {masinaEticheta && (
+                <span className={styles.car} title="Mașina aleasă pentru compatibilitate">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 17h14M6 17l1.5-5.5A2 2 0 0 1 9.4 10h5.2a2 2 0 0 1 1.9 1.5L18 17" />
+                    <circle cx="8" cy="17.5" r="1.5" />
+                    <circle cx="16" cy="17.5" r="1.5" />
+                  </svg>
+                  <span className={styles.carText}>
+                    <small>Mașina ta</small>
+                    {masinaEticheta}
+                  </span>
+                  <button type="button" className={styles.carClear} onClick={() => seteazaMasina(null)} aria-label="Șterge mașina aleasă">
+                    ×
+                  </button>
                 </span>
               )}
-              <button
-                type="submit"
-                className="ep-search-submit"
-                aria-label="Caută"
-                title="Caută în catalog"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </button>
-            </form>
-          ) : (
-            <div />
-          )}
 
-          <div className="ep-header-actions">
-            {user ? (
-              <>
-                <span className="ep-user-pill" title={`Autentificat ca ${user.nume}`}>
-                  <span className="ep-user-avatar" aria-hidden="true">
-                    {initials}
-                  </span>
-                  <span>{user.nume}</span>
-                </span>
-                <button
-                  type="button"
-                  className="ep-logout-btn"
-                  onClick={handleLogout}
-                  data-testid="logout"
-                >
-                  Ieșire
-                </button>
-                <button
-                  type="button"
-                  className="ep-cart-btn"
-                  onClick={toggleCart}
-                  title="Deschide coșul de cumpărături"
-                >
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="9" cy="21" r="1" />
-                    <circle cx="20" cy="21" r="1" />
-                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={handleTema}
+                aria-pressed={tema === "dark"}
+                aria-label={tema === "dark" ? "Treci la modul luminos" : "Treci la modul întunecat"}
+                title={tema === "dark" ? "Mod luminos" : "Mod întunecat"}
+              >
+                {tema === "dark" ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4" />
                   </svg>
-                  <span className="ep-cart-badge">{totalItems}</span>
-                  <span className="ep-cart-total">{Math.round(totalPrice)} RON</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="btn btn-outline btn-sm">
-                  Autentificare
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+                  </svg>
+                )}
+              </button>
+
+              {user ? (
+                <div className={styles.account} ref={contRef}>
+                  <button
+                    type="button"
+                    className={styles.accountBtn}
+                    onClick={() => setMeniuCont((v) => !v)}
+                    aria-expanded={meniuCont}
+                    aria-haspopup="true"
+                  >
+                    <span className={styles.avatar} aria-hidden="true">
+                      {initiale}
+                    </span>
+                    <span className={styles.accountLabel}>Contul meu</span>
+                  </button>
+                  <div className={styles.accountMenu} hidden={!meniuCont}>
+                    <div className={styles.accountWho}>
+                      <strong>{user.nume}</strong>
+                      <span>{user.email}</span>
+                      <span className="badge">{isAdmin ? "Administrator" : "Client"}</span>
+                    </div>
+                    {isAdmin && (
+                      <Link to="/gestiune" className={styles.accountItem} onClick={() => setMeniuCont(false)}>
+                        Gestiune
+                      </Link>
+                    )}
+                    <button type="button" className={styles.accountItem} onClick={handleLogout} data-testid="logout">
+                      Ieșire
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <Link to="/login" state={{ from: location }} className={styles.loginLink}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21a8 8 0 0 1 16 0" />
+                  </svg>
+                  <span>Autentificare</span>
                 </Link>
-                <Link to="/register" className="btn btn-violet btn-sm">
+              )}
+
+              <button type="button" className={styles.cartBtn} onClick={toggleCart} aria-label={`Coșul de cumpărături: ${totalItems} produse`}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="20" r="1.4" />
+                  <circle cx="18" cy="20" r="1.4" />
+                  <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6" />
+                </svg>
+                <span className={styles.cartCount}>{totalItems}</span>
+                <span className={styles.cartTotal}>{formatLei(totalPrice)}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Bara 2: link-urile magazinului */}
+        <div className={styles.bar2}>
+          <div className="container">
+            <nav className={styles.nav} data-testid="nav" aria-label="Navigare principală">
+              <NavLink to="/" end className={navClass}>
+                Catalog
+              </NavLink>
+              <NavLink to="/despre" className={navClass}>
+                Despre
+              </NavLink>
+              {isAdmin && (
+                <NavLink to="/gestiune" className={navClass}>
+                  Gestiune
+                </NavLink>
+              )}
+              {!user && (
+                <NavLink to="/register" className={navClass}>
                   Cont nou
-                </Link>
-              </>
-            )}
+                </NavLink>
+              )}
+            </nav>
           </div>
         </div>
       </header>
 
-      {/* Nivel 3: Bară rapidă de navigare */}
-      <div className="ep-subnav no-print">
-        <div className="ep-subnav-inner">
-          <nav className="ep-nav" data-testid="nav">
-            {user && (
-              <>
-                <NavLink
-                  to="/"
-                  end
-                  className={({ isActive }) =>
-                    isActive ? "ep-nav-pill active" : "ep-nav-pill"
-                  }
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="3" y="3" width="7" height="7" />
-                    <rect x="14" y="3" width="7" height="7" />
-                    <rect x="14" y="14" width="7" height="7" />
-                    <rect x="3" y="14" width="7" height="7" />
-                  </svg>
-                  Catalog piese
-                </NavLink>
-                <NavLink to="/facturi" className={navClass}>
-                  Facturi &amp; Comenzi
-                </NavLink>
-                <NavLink to="/parteneri" className={navClass}>
-                  Clienți &amp; Furnizori
-                </NavLink>
-              </>
-            )}
-            <NavLink to="/despre" className={navClass}>
-              Despre
-            </NavLink>
-            {!user && (
-              <>
-                <NavLink to="/login" className={navClass}>
-                  Autentificare
-                </NavLink>
-                <NavLink to="/register" className={navClass}>
-                  Cont nou
-                </NavLink>
-              </>
-            )}
-          </nav>
-
-          <div className="ep-subnav-meta">
-            <span className="ep-live-dot">Stoc live MariaDB</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Conținutul paginii active */}
-      <main style={{ flex: 1 }}>
+      <main id="continut" className={styles.main}>
         <Outlet />
       </main>
 
-      {/* Sidebar Coș de cumpărături */}
-      {user && <CartSidebar />}
+      <CartSidebar />
 
-      {/* Subsol */}
-      <footer className="app-footer no-print">
-        <div className="app-footer-inner">
-          <div>
-            <strong>VYC PROD</strong> &middot; Magazin Piese Auto &amp; Gestiune Stoc &copy; 2026
-          </div>
-          <div className="app-footer-links">
-            {user && (
-              <>
-                <Link to="/">Catalog</Link>
-                <Link to="/facturi">Facturi</Link>
-                <Link to="/parteneri">Parteneri</Link>
-              </>
-            )}
+      <footer className={`${styles.footer} no-print`}>
+        <div className={`container ${styles.footerInner}`}>
+          <span>
+            <strong>VYC PROD</strong> © 2026
+          </span>
+          <span className={styles.footerLinks}>
+            <Link to="/">Catalog</Link>
             <Link to="/despre">Despre</Link>
-          </div>
+          </span>
         </div>
       </footer>
     </div>
