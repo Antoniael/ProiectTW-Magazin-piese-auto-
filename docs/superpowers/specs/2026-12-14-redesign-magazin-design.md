@@ -67,7 +67,7 @@ Proiectul e o lucrare de facultate verificată pe etape (tabelele S1–S12 din R
   - ambele cu parola `parola123`, hash-uită cu bcrypt, ca la conturile demo.
 - **Ana Demo (154) și Bogdan Demo (155)** devin `client`.
 - **Toate piesele lui Ana Demo** (`produse.user_id = 154`) trec la Antonia.
-- **Cele 2 piese ale lui Bogdan Demo** (`user_id = 155`, id-urile 501 și 502) trec la Adina. Așa, fiecare admină are piese, iar verificarea S11 (liste diferite, 404 pe piesele celeilalte) se face cu **Antonia vs. Adina**, în ambele sensuri. Rândurile S11 din README se actualizează în consecință.
+- **Cele 2 piese ale lui Bogdan Demo** (`user_id = 155`, id-urile 502 și 503) trec la Adina. Așa, fiecare admină are piese, iar verificarea S11 (liste diferite, 404 pe piesele celeilalte) se face cu **Antonia vs. Adina**, în ambele sensuri. Rândurile S11 din README se actualizează în consecință.
 - **Celelalte roluri vechi** (`operator`, `vanzator` și conturile vechi din date) rămân neatinse. Interfața tratează orice rol diferit de `admin` ca `client`.
 - **Categorii atribuite după nume** (`produse.id_categorie`):
   - „Plăcuțe Frână…” → 1 Sistem Frânare;
@@ -201,5 +201,5 @@ Proiectul e o lucrare de facultate verificată pe etape (tabelele S1–S12 din R
 
 - Toate atributele `data-testid` din §3 există pe paginile lor, verificat cu `querySelectorAll` după logarea ca Antonia pe `/` și `/piese/:id`.
 - Un client nou poate naviga, adăuga în coș și plasa o comandă, dar nu vede Gestiune. Apelurile directe la `/facturi`, `/clienti`, `/log` și `/piese` îi întorc 403.
-- Antonia nu poate modifica piesele Adinei (501, 502) și nici invers, nici prin interfață, nici prin API (404).
+- Antonia nu poate modifica piesele Adinei (502, 503) și nici invers, nici prin interfață, nici prin API (404).
 - Sub 700px totul e pe o coloană. Modul întunecat e lizibil. Focusul e vizibil.

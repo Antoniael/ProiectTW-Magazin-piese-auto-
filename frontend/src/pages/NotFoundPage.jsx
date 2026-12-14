@@ -1,24 +1,17 @@
 import { Link } from "react-router-dom";
+import styles from "./InfoPage.module.css";
 
 export default function NotFoundPage() {
   return (
-    <div style={{ maxWidth: "560px", margin: "56px auto", padding: "0 24px" }}>
-      <section
-        className="panel"
-        data-testid="not-found"
-        style={{ textAlign: "center", padding: "44px 32px" }}
-      >
-        <div className="ep-eyebrow" style={{ justifyContent: "center" }}>
-          Eroare 404
-        </div>
-        <h2 style={{ fontSize: "1.65rem", margin: "4px 0 12px" }}>
-          Pagina nu a fost găsită
-        </h2>
-        <p style={{ margin: "0 0 26px", color: "var(--ink-3)", lineHeight: "1.6" }}>
-          Adresa accesată nu există sau piesa căutată a fost eliminată din catalogul VYC PROD.
+    <div className={`container ${styles.page}`}>
+      <section className={styles.notFound} data-testid="not-found">
+        <p className={styles.code404} aria-hidden="true">
+          404
         </p>
-        <Link to="/" className="btn btn-violet">
-          &larr; Înapoi la catalogul de piese
+        <h1>Pagina nu a fost găsită</h1>
+        <p className={styles.lead}>Adresa nu există sau piesa căutată a fost scoasă din catalog.</p>
+        <Link to="/" className="btn btn-primary btn-lg">
+          ← Înapoi la catalog
         </Link>
       </section>
     </div>
