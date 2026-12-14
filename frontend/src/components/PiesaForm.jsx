@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TIPURI } from "../constants.js";
+import { TIPURI, MODELE_PE_MARCA, ETICHETE_MARCA } from "../constants.js";
 
 const TITLU_MAX = 100;
 const GOL = {
@@ -10,6 +10,8 @@ const GOL = {
   inStoc: true,
   pret: "",
   stocCantitate: "",
+  marca: "",
+  model: "",
 };
 
 // Formular controlat și refolosibil: atât pentru adăugare, cât și pentru editare
@@ -35,6 +37,8 @@ export default function PiesaForm({
       ? String(initial.stocCantitate)
       : ""
   );
+  const [marca, setMarca] = useState(initial.marca ?? "");
+  const [model, setModel] = useState(initial.model ?? "");
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -72,6 +76,8 @@ export default function PiesaForm({
         categorie_id: categorieId,
         furnizor_id: furnizorId,
         inStoc,
+        marca: marca || null,
+        model: marca && model ? model : null,
       };
       if (pret !== "") {
         payload.pret = Number(pret);
@@ -93,6 +99,8 @@ export default function PiesaForm({
         setInStoc(GOL.inStoc);
         setPret(GOL.pret);
         setStocCantitate(GOL.stocCantitate);
+        setMarca(GOL.marca);
+        setModel(GOL.model);
       }
     } catch (err) {
       setEroare(err.message);
@@ -189,6 +197,40 @@ export default function PiesaForm({
           onChange={(e) => setStocCantitate(e.target.value)}
           placeholder="Ex: 10 (implicit 10)"
         />
+      </label>
+
+      <label>
+        Marcă vehicul — opțional
+        <select
+          value={marca}
+          onChange={(e) => {
+            setMarca(e.target.value);
+            setModel("");
+          }}
+        >
+          <option value="">Universal / Nespecificată</option>
+          {Object.entries(ETICHETE_MARCA).map(([val, label]) => (
+            <option key={val} value={val}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label>
+        Model vehicul — opțional
+        <select
+          value={model}
+          onChange={(e) => setModel(e.target.value)}
+          disabled={!marca}
+        >
+          <option value="">{marca ? "Toate modelele" : "Selectează marca întâi"}</option>
+          {(MODELE_PE_MARCA[marca] ?? []).map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
       </label>
 
       {arataStatus && (

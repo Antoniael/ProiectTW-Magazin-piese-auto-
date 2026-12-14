@@ -107,7 +107,8 @@ Lista este desenată integral din date, prin două componente React:
 - [x] Etapa 9: Backend propriu (Node.js și Express)
 - [x] Etapa 10: Bază de date MariaDB și CRUD complet
 - [x] Etapa 11: Autentificare cu JWT
-- [ ] Etapa 12: Docker Compose complet
+- [x] Etapa 12: Docker Compose complet
+- [ ] Etapa 13: Prezentare finală
 
 ### Tabel de verificare - Etapa 4
 | ID | Cerință | Unde se verifică | Cum se verifică |
@@ -284,4 +285,29 @@ cd frontend && npm install && npm run dev
 | S11-R7 | refresh keeps the session, logout closes it | frontend/src/auth/AuthContext.jsx | refresh, then Ieșire |
 | S11-R8 | README Stage 11 section + AI log | README.md, ai-log/etapa-11.md | read |
 | S11-R9 | commit "Stage 11" pushed | link to the commit | commit history |
+
+---
+
+## Stage 12: Docker Compose
+Întreaga aplicație pornește acum cu o singură comandă: `nginx` servește frontendul construit (build multi-step), `Node.js` rulează API-ul Express (ca utilizator non-root `node`), iar `MariaDB` păstrează datele persistent în volumul `db_data`.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+- **App (Frontend):** `http://localhost:8080`
+- **API (Backend):** `http://localhost:3001`
+
+### Tabel de verificare - Etapa 12
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S12-R1 | on a clean clone, compose up --build starts all three services | docker-compose.yml, backend/Dockerfile, frontend/Dockerfile | clone, cp .env.example .env, up |
+| S12-R2 | app opens on 8080 and login works | docker-compose.yml (CORS_ORIGIN, VITE_API_URL) | open localhost:8080 |
+| S12-R3 | refresh on a detail page is not a 404 | frontend/nginx.conf (try_files) | refresh /piese/1 |
+| S12-R4 | data survives compose down + up | docker-compose.yml (db_data) | down, up, check |
+| S12-R5 | .env.example in the repo, .env not | .env.example, .gitignore | repo file list |
+| S12-R6 | package-lock.json committed for both projects | backend/, frontend/ | repo file list |
+| S12-R7 | README Stage 12 section + AI log | README.md, ai-log/etapa-12.md | read |
+| S12-R8 | commit "Stage 12" pushed | link to the commit | commit history |
 

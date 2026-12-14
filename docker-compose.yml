@@ -1,7 +1,6 @@
-# Baza de date pentru dezvoltare.
-# Pornire: docker compose up -d
-# Oprire: docker compose down
-# Resetare: docker compose down -v (șterge datele și rulează din nou schema.sql)
+# Pornește tot: docker compose up --build
+# Oprește:     docker compose down
+# Resetează:   docker compose down -v
 services:
   db:
     image: mariadb:11.4
@@ -9,15 +8,11 @@ services:
     restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?seteaza DB_ROOT_PASSWORD in .env}
-      MARIADB_DATABASE: ${DB_NAME:-magazin_piese}
+      MARIADB_DATABASE: ${DB_NAME:-inventory_system}
       MARIADB_USER: ${DB_USER:-piese_app}
       MARIADB_PASSWORD: ${DB_PASSWORD:?seteaza DB_PASSWORD in .env}
-    ports:
-      - "${DB_PORT:-3306}:3306"
     volumes:
-      # datele rămân aici între reporniri
       - db_data:/var/lib/mysql
-      # rulează o singură dată, la prima pornire, cât timp volumul e gol
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
@@ -25,6 +20,39 @@ services:
       timeout: 5s
       retries: 20
       start_period: 20s
+
+  backend:
+    build: ./backend
+    container_name: magazin-piese-backend
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-8080}
+      DB_HOST: db # numele serviciului ține loc de adresă în rețeaua compose
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-piese_app}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-inventory_system}
+      JWT_SECRET: ${JWT_SECRET:?seteaza JWT_SECRET in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # browserul face cererile, deci e adresa văzută de pe calculator
+        VITE_API_URL: http://localhost:${BACKEND_PORT:-3001}
+    container_name: magazin-piese-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
 
 volumes:
   db_data:

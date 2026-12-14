@@ -88,7 +88,11 @@ export default function ParteneriPage() {
   }
 
   return (
-    <div style={{ maxWidth: "1200px", margin: "32px auto", padding: "0 20px" }}>
+    <div style={{ maxWidth: "1400px", margin: "28px auto 48px", padding: "0 24px" }}>
+      <div style={{ marginBottom: "18px" }}>
+        <div className="ep-eyebrow">Parteneri &amp; Audit</div>
+        <h1 style={{ fontSize: "1.6rem", margin: 0 }}>Clienți, Furnizori &amp; Jurnal activitate</h1>
+      </div>
       <div style={{ display: "flex", gap: "10px", marginBottom: "20px", flexWrap: "wrap" }}>
         <button
           type="button"

@@ -50,7 +50,11 @@ export default function RegisterPage() {
   return (
     <div className={styles.wrap}>
       <section className="panel">
-        <h2>Cont nou</h2>
+        <div className="ep-eyebrow">Înregistrare VYC PROD</div>
+        <h2 style={{ marginBottom: "4px" }}>Cont nou</h2>
+        <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-3)" }}>
+          Creează un cont gratuit pentru comenzi și gestiune piese auto.
+        </p>
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <label>
             Nume

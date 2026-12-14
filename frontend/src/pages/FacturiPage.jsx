@@ -56,12 +56,13 @@ export default function FacturiPage() {
       <section className="panel no-print">
         <div className="panel-header">
           <div>
+            <div className="ep-eyebrow" style={{ marginBottom: "4px" }}>Gestiune comenzi</div>
             <h2>Facturi emise</h2>
             <span className="panel-subtitle">
               Ultimele {facturi.length} facturi din baza de date
             </span>
           </div>
-          <button type="button" className="btn" onClick={openCart}>
+          <button type="button" className="btn btn-contrast btn-sm" onClick={openCart}>
             Coș / Factură nouă
           </button>
         </div>

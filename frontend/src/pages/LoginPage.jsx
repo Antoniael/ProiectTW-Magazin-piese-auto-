@@ -39,7 +39,11 @@ export default function LoginPage() {
   return (
     <div className={styles.wrap}>
       <section className="panel">
-        <h2>Autentificare</h2>
+        <div className="ep-eyebrow">Acces cont VYC PROD</div>
+        <h2 style={{ marginBottom: "4px" }}>Autentificare</h2>
+        <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-3)" }}>
+          Intră în cont pentru a accesa catalogul, coșul și facturile.
+        </p>
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <label>
             Email

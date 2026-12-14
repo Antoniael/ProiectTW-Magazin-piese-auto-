@@ -24,6 +24,28 @@ const PRETURI_BAZA = {
   caroserie: 420,
 };
 
+export const MODELE_PE_MARCA = {
+  dacia: ["Logan", "Duster", "Sandero", "Jogger"],
+  renault: ["Megane", "Clio", "Captur", "Kadjar"],
+  vw: ["Golf", "Passat", "Tiguan", "Polo"],
+  ford: ["Focus", "Fiesta", "Mondeo", "Kuga"],
+  bmw: ["Seria 3", "Seria 5", "X3", "X5"],
+};
+
+export const ETICHETE_MARCA = {
+  dacia: "Dacia",
+  renault: "Renault",
+  vw: "Volkswagen",
+  ford: "Ford",
+  bmw: "BMW",
+};
+
+export function formatVehicul(marca, model) {
+  if (!marca) return null;
+  const numeMarca = ETICHETE_MARCA[marca.toLowerCase()] || marca.toUpperCase();
+  return model ? `${numeMarca} ${model}` : numeMarca;
+}
+
 export function getPretPiesa(piesa) {
   if (piesa?.pret !== undefined && piesa?.pret !== null && Number(piesa.pret) > 0) {
     return Number(piesa.pret);

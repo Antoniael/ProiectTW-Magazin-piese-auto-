@@ -16,6 +16,8 @@ const SELECT_LEGACY = `
          (p.stoc > 0) AS inStoc,
          p.pret,
          p.descriere,
+         p.marca,
+         p.model,
          p.id_categorie AS categorie_id,
          c.nume_categorie AS categorie_nume,
          p.id_furnizor AS furnizor_id,
@@ -64,6 +66,8 @@ function mapPiesa(row) {
     stocCantitate: Number(row.stocCantitate ?? 0),
     pret: row.pret !== null && row.pret !== undefined ? Number(row.pret) : null,
     descriere: row.descriere ?? null,
+    marca: row.marca ?? null,
+    model: row.model ?? null,
     categorie_id: row.categorie_id ?? null,
     categorie_nume: row.categorie_nume ?? null,
     furnizor_id: row.furnizor_id ?? null,
@@ -137,9 +141,19 @@ router.post("/", async (req, res) => {
 
   // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
   const [result] = await pool.query(
-    `INSERT INTO produse (user_id, id_furnizor, id_categorie, denumire, pret, stoc, descriere)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [req.user.id, date.furnizor_id, date.categorie_id, date.titlu, pret, stoc, descriere]
+    `INSERT INTO produse (user_id, id_furnizor, id_categorie, denumire, pret, stoc, descriere, marca, model)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      req.user.id,
+      date.furnizor_id,
+      date.categorie_id,
+      date.titlu,
+      pret,
+      stoc,
+      descriere,
+      date.marca ?? null,
+      date.model ?? null,
+    ]
   );
   res.status(201).json(await getPiesa(result.insertId, req.user.id));
 });
@@ -198,6 +212,14 @@ router.patch("/:id", async (req, res) => {
   if (date.descriere !== undefined) {
     coloane.push("descriere = ?");
     valori.push(date.descriere);
+  }
+  if (date.marca !== undefined) {
+    coloane.push("marca = ?");
+    valori.push(date.marca);
+  }
+  if (date.model !== undefined) {
+    coloane.push("model = ?");
+    valori.push(date.model);
   }
 
   if (coloane.length === 0) {

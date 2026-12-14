@@ -95,6 +95,26 @@ export function valideazaPiesa(body, { partial = false } = {}) {
     }
   }
 
+  if (!partial || body.marca !== undefined) {
+    if (body.marca === null || body.marca === undefined || body.marca === "") {
+      date.marca = null;
+    } else if (typeof body.marca !== "string" || body.marca.trim().length > 50) {
+      erori.push("marca are maximum 50 de caractere");
+    } else {
+      date.marca = body.marca.trim().toLowerCase();
+    }
+  }
+
+  if (!partial || body.model !== undefined) {
+    if (body.model === null || body.model === undefined || body.model === "") {
+      date.model = null;
+    } else if (typeof body.model !== "string" || body.model.trim().length > 60) {
+      erori.push("model are maximum 60 de caractere");
+    } else {
+      date.model = body.model.trim();
+    }
+  }
+
   return { erori, date };
 }
 
