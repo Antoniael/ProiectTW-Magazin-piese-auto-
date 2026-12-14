@@ -12,3 +12,10 @@ export function stareStoc(piesa) {
 
 export const formatPret = (n) =>
   `${Number(n).toLocaleString("ro-RO", { maximumFractionDigits: 2 })} lei`;
+
+// Dată calendaristică în format românesc (ex. 14.12.2026); „—” dacă lipsește
+export function formatData(valoare) {
+  if (!valoare) return "—";
+  const d = new Date(valoare);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("ro-RO");
+}

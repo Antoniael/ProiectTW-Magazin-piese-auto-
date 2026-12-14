@@ -1,0 +1,143 @@
+/* Stiluri comune paginilor din Gestiune */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.head h1 {
+  margin: 0;
+  font-size: var(--fs-h1);
+}
+.head p {
+  margin: 4px 0 0;
+  color: var(--ink-3);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.stat span {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.stat strong {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--f-head);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ok strong { color: var(--ok); }
+.warn strong { color: var(--warn); }
+.out strong { color: var(--danger); }
+.brandStat strong { color: var(--brand-ink); }
+
+.sectionTitle {
+  font-size: var(--fs-h3);
+  margin: 0 0 14px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.toolbar :global(.input) {
+  flex: 1;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.formGrid {
+  display: flex;
+  flex-direction: column;
+}
+.formGrid :global(.field) span {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.rowLink {
+  cursor: pointer;
+}
+.rowLink:hover td {
+  background: var(--surface-2);
+}
+.rowOn td,
+.rowOn:hover td {
+  background: var(--brand-tint);
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.num,
+:global(.table) .num {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+}
+
+.invoiceMeta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 0 0 20px;
+}
+.invoiceMeta dt {
+  color: var(--ink-3);
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+}
+.invoiceMeta dd {
+  margin: 4px 0 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.invoiceTotal {
+  font-family: var(--f-head);
+  font-size: 22px;
+  color: var(--brand-ink);
+}
+
+/* La tipărire rămâne doar detaliul facturii */
+@media print {
+  .twoCol {
+    display: block;
+  }
+}

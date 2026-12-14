@@ -4,6 +4,7 @@ import PiesaList from "../components/PiesaList.jsx";
 import PiesaForm from "../components/PiesaForm.jsx";
 import CatalogSidebar from "../components/CatalogSidebar.jsx";
 import Modal from "../components/ui/Modal.jsx";
+import Pagination from "../components/ui/Pagination.jsx";
 import ConfirmDialog from "../components/ui/ConfirmDialog.jsx";
 import {
   createPiesa,
@@ -42,18 +43,6 @@ function sorteaza(lista, sortare) {
       // în stoc întâi, apoi cele mai noi
       return copie.sort((a, b) => Number(b.inStoc) - Number(a.inStoc) || b.id - a.id);
   }
-}
-
-// Numerele de pagină afișate: prima, ultima și vecinii paginii curente
-function paginiVizibile(curenta, total) {
-  const set = new Set([1, total, curenta - 1, curenta, curenta + 1]);
-  const lista = [...set].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
-  const rezultat = [];
-  lista.forEach((n, i) => {
-    if (i > 0 && n - lista[i - 1] > 1) rezultat.push(`gap-${n}`);
-    rezultat.push(n);
-  });
-  return rezultat;
 }
 
 export default function PiesePage() {
@@ -295,45 +284,7 @@ export default function PiesePage() {
               onDelete={setDeSters}
             />
 
-            {totalPagini > 1 && (
-              <nav className={styles.pagination} aria-label="Pagini catalog">
-                <button
-                  type="button"
-                  className={styles.pageBtn}
-                  onClick={() => schimbaPagina(paginaCurenta - 1)}
-                  disabled={paginaCurenta === 1}
-                  aria-label="Pagina anterioară"
-                >
-                  ‹
-                </button>
-                {paginiVizibile(paginaCurenta, totalPagini).map((n) =>
-                  typeof n === "string" ? (
-                    <span key={n} className={styles.gap} aria-hidden="true">
-                      …
-                    </span>
-                  ) : (
-                    <button
-                      key={n}
-                      type="button"
-                      className={`${styles.pageBtn} ${n === paginaCurenta ? styles.pageOn : ""}`}
-                      onClick={() => schimbaPagina(n)}
-                      aria-current={n === paginaCurenta ? "page" : undefined}
-                    >
-                      {n}
-                    </button>
-                  )
-                )}
-                <button
-                  type="button"
-                  className={styles.pageBtn}
-                  onClick={() => schimbaPagina(paginaCurenta + 1)}
-                  disabled={paginaCurenta === totalPagini}
-                  aria-label="Pagina următoare"
-                >
-                  ›
-                </button>
-              </nav>
-            )}
+            <Pagination pagina={paginaCurenta} totalPagini={totalPagini} onChange={schimbaPagina} />
           </>
         )}
       </section>

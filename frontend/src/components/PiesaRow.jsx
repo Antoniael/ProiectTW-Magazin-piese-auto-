@@ -7,7 +7,7 @@ import styles from "./PiesaRow.module.css";
 
 // Un rând din catalog: o piesă pe toată lățimea.
 // `esteProprie` = piesa aparține administratorului logat → apar comutatorul de stoc și ștergerea.
-export default function PiesaRow({ piesa, esteProprie = false, onToggle, onDelete }) {
+export default function PiesaRow({ piesa, esteProprie = false, onToggle, onDelete, onEdit }) {
   const { addToCart } = useCart();
   const pret = getPretPiesa(piesa);
   const vehicul = formatVehicul(piesa.marca, piesa.model);
@@ -60,6 +60,11 @@ export default function PiesaRow({ piesa, esteProprie = false, onToggle, onDelet
               />
               <span>În stoc</span>
             </label>
+            {onEdit && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onEdit(piesa)} aria-label={`Editează ${piesa.titlu}`}>
+                Editează
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-danger btn-sm"
