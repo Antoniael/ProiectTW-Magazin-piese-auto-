@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchLog } from "../../api.js";
+import Pagination from "../../components/ui/Pagination.jsx";
+import { usePaginare } from "../../lib/paginare.js";
 import styles from "./gestiune.module.css";
 
 export default function JurnalPage() {
@@ -27,6 +29,7 @@ export default function JurnalPage() {
 
   const q = cautare.trim().toLowerCase();
   const filtrate = loguri.filter((l) => !q || [l.action, l.client_nume].filter(Boolean).join(" ").toLowerCase().includes(q));
+  const { pagina, totalPagini, vizibile, schimba } = usePaginare(filtrate, q);
 
   return (
     <>
@@ -51,7 +54,7 @@ export default function JurnalPage() {
           </p>
         )}
         {!loading && !error && filtrate.length === 0 && <p className="empty">Nicio intrare în jurnal.</p>}
-        {filtrate.length > 0 && (
+        {vizibile.length > 0 && (
           <div className="table-wrapper">
             <table className="table">
               <thead>
@@ -62,7 +65,7 @@ export default function JurnalPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtrate.map((l) => (
+                {vizibile.map((l) => (
                   <tr key={l.id}>
                     <td className={styles.muted}>{l.created_at ? new Date(l.created_at).toLocaleString("ro-RO") : "—"}</td>
                     <td>{l.client_nume ?? `Client #${l.id_client}`}</td>
@@ -73,6 +76,7 @@ export default function JurnalPage() {
             </table>
           </div>
         )}
+        <Pagination pagina={pagina} totalPagini={totalPagini} onChange={schimba} />
       </section>
     </>
   );

@@ -5,6 +5,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useMasina } from "../lib/masina.js";
 import CartSidebar from "./CartSidebar.jsx";
 import styles from "./Layout.module.css";
+import LogoMark from "./ui/LogoMark.jsx";
 
 function temaInitiala() {
   try {
@@ -128,10 +129,7 @@ export default function Layout() {
           <div className={`container ${styles.bar1Inner}`}>
             <Link to="/" className={styles.brand} aria-label="VYC PROD — pagina principală">
               <span className={styles.brandMark} aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4 5.3 5.3" />
-                </svg>
+                <LogoMark size={24} />
               </span>
               <span className={styles.brandName}>
                 VYC<span>PROD</span>

@@ -108,12 +108,22 @@ export function createFurnizor(furnizor) {
   return request("/furnizori", { method: "POST", body: JSON.stringify(furnizor) });
 }
 
+// Refuzat (409) dacă furnizorul e folosit de o piesă
+export function deleteFurnizor(id) {
+  return request(`/furnizori/${id}`, { method: "DELETE" });
+}
+
 export function fetchClienti() {
   return request("/clienti");
 }
 
 export function createClient(client) {
   return request("/clienti", { method: "POST", body: JSON.stringify(client) });
+}
+
+// Refuzat (409) dacă clientul are facturi
+export function deleteClient(id) {
+  return request(`/clienti/${id}`, { method: "DELETE" });
 }
 
 export function fetchFacturi() {
@@ -127,6 +137,16 @@ export function fetchRezumatFacturi() {
 
 export function fetchFactura(id) {
   return request(`/facturi/${id}`);
+}
+
+// { client: {nume, telefon, email}, data: "AAAA-LL-ZZ", produse: [{id_produs, cantitate}] }
+export function updateFactura(id, payload) {
+  return request(`/facturi/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+}
+
+// Anulează factura: piesele revin în stoc
+export function deleteFactura(id) {
+  return request(`/facturi/${id}`, { method: "DELETE" });
 }
 
 export function createFactura(payload) {
