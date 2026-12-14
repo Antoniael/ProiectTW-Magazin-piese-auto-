@@ -97,19 +97,6 @@
   pointer-events: none;
 }
 
-.kbd {
-  position: absolute;
-  right: 16px;
-  padding: 2px 9px;
-  border-radius: 6px;
-  border: 1px solid var(--line-2);
-  background: var(--surface);
-  color: var(--ink-3);
-  font-family: var(--f-mono);
-  font-size: 13px;
-  pointer-events: none;
-}
-
 .actions {
   display: flex;
   align-items: center;

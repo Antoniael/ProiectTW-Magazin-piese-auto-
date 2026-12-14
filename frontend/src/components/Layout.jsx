@@ -40,19 +40,6 @@ export default function Layout() {
   const [draftQuery, setDraftQuery] = useState("");
   const headerQuery = peCatalog ? urlQuery : draftQuery;
 
-  // Scurtătura „/” pune focusul în căutare
-  useEffect(() => {
-    function onKeyDown(e) {
-      const tag = document.activeElement?.tagName;
-      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
   useEffect(() => {
     document.documentElement.dataset.theme = tema;
     const meta = document.querySelector('meta[name="color-scheme"]');
@@ -149,11 +136,6 @@ export default function Layout() {
                 placeholder="Caută piesă, cod sau mașină…"
                 aria-label="Caută în catalogul de piese"
               />
-              {!headerQuery && (
-                <kbd className={styles.kbd} title="Apasă / pentru căutare rapidă">
-                  /
-                </kbd>
-              )}
             </form>
 
             <div className={styles.actions}>
