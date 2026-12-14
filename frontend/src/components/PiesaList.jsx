@@ -2,7 +2,7 @@ import PiesaRow from "./PiesaRow.jsx";
 import styles from "./PiesaList.module.css";
 
 // Lista de piese, câte una pe rând. `estePropriu(piesa)` decide unde apar butoanele de admin.
-export default function PiesaList({ piese, estePropriu = () => false, onToggle, onDelete, onEdit, mesajGol }) {
+export default function PiesaList({ piese, estePropriu = () => false, ascundeAdmin = false, onToggle, onDelete, onEdit, mesajGol }) {
   if (piese.length === 0) {
     return (
       <p className="empty" data-testid="empty">
@@ -18,6 +18,7 @@ export default function PiesaList({ piese, estePropriu = () => false, onToggle, 
           key={piesa.id}
           piesa={piesa}
           esteProprie={estePropriu(piesa)}
+          ascundeAdmin={ascundeAdmin}
           onToggle={onToggle}
           onDelete={onDelete}
           onEdit={onEdit}
