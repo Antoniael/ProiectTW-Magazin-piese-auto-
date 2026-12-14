@@ -1,11 +1,12 @@
 import { Router } from "express";
 import { pool } from "../db.js";
 import { parseId } from "../validation.js";
+import { requireAdmin, esteAdmin } from "../middleware/auth.js";
 
 const router = Router();
 
 // GET /facturi (lista facturilor cu numele clientului și numărul de linii)
-router.get("/", async (req, res) => {
+router.get("/", requireAdmin, async (req, res) => {
   const [rows] = await pool.query(
     `SELECT f.id_factura AS id,
             f.id_client,
@@ -26,7 +27,7 @@ router.get("/", async (req, res) => {
 });
 
 // GET /facturi/:id (detalii factură + liniile din comenzi)
-router.get("/:id", async (req, res) => {
+router.get("/:id", requireAdmin, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     return res.status(400).json({ error: "Id factură invalid" });
@@ -71,7 +72,10 @@ router.get("/:id", async (req, res) => {
 
 // POST /facturi (plasează o comandă reală: client + factură + comenzi + scădere stoc + user_log)
 router.post("/", async (req, res) => {
-  const { id_client, client, produse } = req.body ?? {};
+  const { client, produse } = req.body ?? {};
+  // Doar un administrator poate factura pe un client existent din listă;
+  // pentru cumpărători se folosesc numai datele completate în coș.
+  const id_client = (await esteAdmin(req.user.id)) ? req.body?.id_client : null;
 
   if (!Array.isArray(produse) || produse.length === 0) {
     return res.status(400).json({ error: "Coșul nu conține produse" });

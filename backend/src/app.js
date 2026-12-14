@@ -7,7 +7,7 @@ import clientiRouter from "./routes/clienti.js";
 import facturiRouter from "./routes/facturi.js";
 import logRouter from "./routes/log.js";
 import authRouter from "./routes/auth.js";
-import { requireAuth } from "./middleware/auth.js";
+import { requireAuth, requireAdmin } from "./middleware/auth.js";
 
 const app = express();
 
@@ -25,12 +25,13 @@ app.get("/health", (req, res) => {
 app.use("/auth", authRouter);
 
 // Rute protejate: cer un token JWT valid
-app.use("/piese", requireAuth, pieseRouter);
+app.use("/piese", requireAuth, requireAdmin, pieseRouter);
 app.use("/categorii", categoriiRouter);
-app.use("/furnizori", requireAuth, furnizoriRouter);
-app.use("/clienti", requireAuth, clientiRouter);
+app.use("/furnizori", requireAuth, requireAdmin, furnizoriRouter);
+app.use("/clienti", requireAuth, requireAdmin, clientiRouter);
+// Facturi: citirea e doar pentru admini (paza e în router); comanda din coș e pentru orice cont
 app.use("/facturi", requireAuth, facturiRouter);
-app.use("/log", requireAuth, logRouter);
+app.use("/log", requireAuth, requireAdmin, logRouter);
 
 // Rută necunoscută
 app.use((req, res) => {

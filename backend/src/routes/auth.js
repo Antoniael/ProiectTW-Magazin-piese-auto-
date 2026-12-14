@@ -12,9 +12,14 @@ const BCRYPT_COST = 10;
 
 const isLegacySchema = () => process.env.DB_NAME === "inventory_system";
 
+// Orice rol diferit de "admin" (client, operator, vanzator) este tratat ca client
+export function normalizeazaRol(role) {
+  return role === "admin" ? "admin" : "client";
+}
+
 function creeazaToken(user) {
   return jwt.sign(
-    { sub: user.id, email: user.email },
+    { sub: user.id, email: user.email, role: normalizeazaRol(user.role) },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || "2h" }
   );
@@ -22,7 +27,7 @@ function creeazaToken(user) {
 
 // Hash-ul parolei nu pleacă niciodată către client
 function userPublic(user) {
-  return { id: user.id, nume: user.nume, email: user.email };
+  return { id: user.id, nume: user.nume, email: user.email, role: normalizeazaRol(user.role) };
 }
 
 // POST /auth/register
@@ -45,7 +50,8 @@ router.post("/register", async (req, res) => {
       ? "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)"
       : "INSERT INTO users (nume, email, parola_hash) VALUES (?, ?, ?)";
     const [result] = await pool.query(sql, [nume, email, parolaHash]);
-    const user = { id: result.insertId, nume, email };
+    // Conturile create din pagina „Cont nou” sunt mereu cumpărători
+    const user = { id: result.insertId, nume, email, role: "client" };
     res.status(201).json({ token: creeazaToken(user), user: userPublic(user) });
   } catch (err) {
     if (err.code === "ER_DUP_ENTRY") {
@@ -61,8 +67,8 @@ router.post("/login", async (req, res) => {
   const parola = String(req.body?.parola ?? "");
 
   const sql = isLegacySchema()
-    ? "SELECT id_user AS id, username AS nume, email, password_hash AS parola_hash FROM users WHERE email = ?"
-    : "SELECT id, nume, email, parola_hash FROM users WHERE email = ?";
+    ? "SELECT id_user AS id, username AS nume, email, password_hash AS parola_hash, role FROM users WHERE email = ?"
+    : "SELECT id, nume, email, parola_hash, 'admin' AS role FROM users WHERE email = ?";
   const [rows] = await pool.query(sql, [email]);
   const user = rows[0];
 
@@ -78,13 +84,13 @@ router.post("/login", async (req, res) => {
 // GET /auth/me (verifică token-ul și întoarce utilizatorul curent)
 router.get("/me", requireAuth, async (req, res) => {
   const sql = isLegacySchema()
-    ? "SELECT id_user AS id, username AS nume, email FROM users WHERE id_user = ?"
-    : "SELECT id, nume, email FROM users WHERE id = ?";
+    ? "SELECT id_user AS id, username AS nume, email, role FROM users WHERE id_user = ?"
+    : "SELECT id, nume, email, 'admin' AS role FROM users WHERE id = ?";
   const [rows] = await pool.query(sql, [req.user.id]);
   if (rows.length === 0) {
     return res.status(401).json({ error: "Utilizatorul nu mai există" });
   }
-  res.json(rows[0]);
+  res.json(userPublic(rows[0]));
 });
 
 export default router;
