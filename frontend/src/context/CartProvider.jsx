@@ -47,6 +47,7 @@ export default function CartProvider({ children }) {
         {
           id: piesa.id,
           titlu: piesa.titlu,
+          categorie_id: piesa.categorie_id ?? null,
           tip: piesa.tip,
           pret,
           cantitate: n,

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import CartProvider from "./context/CartProvider.jsx";
 import Layout from "./components/Layout.jsx";
+import AuthLayout from "./components/AuthLayout.jsx";
 import AdminRoute from "./auth/AdminRoute.jsx";
 import PiesePage from "./pages/PiesePage.jsx";
 import PiesaDetaliuPage from "./pages/PiesaDetaliuPage.jsx";
@@ -15,13 +16,17 @@ export default function App() {
   return (
     <CartProvider>
       <Routes>
+        {/* Autentificare: pagină separată, fără antetul magazinului */}
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
+
         <Route element={<Layout />}>
           {/* Magazinul: public */}
           <Route path="/" element={<PiesePage />} />
           <Route path="/piese/:id" element={<PiesaDetaliuPage />} />
           <Route path="/despre" element={<DesprePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
 
           {/* Gestiune: doar administratori */}
           <Route element={<AdminRoute />}>

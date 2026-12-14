@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useCart } from "../context/cartContext.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./AuthForm.module.css";
 
@@ -8,6 +9,10 @@ const PAROLA_MIN = 8;
 export default function RegisterPage() {
   const { user, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { openCart } = useCart();
+  const from = location.state?.from;
+  const destinatie = from ? `${from.pathname}${from.search ?? ""}` : "/";
 
   const [nume, setNume] = useState("");
   const [email, setEmail] = useState("");
@@ -16,7 +21,7 @@ export default function RegisterPage() {
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
-  if (user) return <Navigate to="/" replace />;
+  if (user && !trimite) return <Navigate to={destinatie} replace />;
 
   function valideaza() {
     if (!nume.trim()) return "Numele este obligatoriu.";
@@ -39,75 +44,81 @@ export default function RegisterPage() {
     setTrimite(true);
     try {
       await register(nume.trim(), email, parola);
-      navigate("/", { replace: true });
+      navigate(destinatie, { replace: true });
+      if (location.state?.deschideCos) openCart();
     } catch (err) {
       setEroare(err.message);
-    } finally {
       setTrimite(false);
     }
   }
 
   return (
-    <div className={styles.wrap}>
-      <section className="panel">
-        <div className="ep-eyebrow">Înregistrare VYC PROD</div>
-        <h2 style={{ marginBottom: "4px" }}>Cont nou</h2>
-        <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-3)" }}>
-          Creează un cont gratuit pentru comenzi și gestiune piese auto.
-        </p>
-        <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          <label>
-            Nume
-            <input
-              type="text"
-              value={nume}
-              onChange={(e) => setNume(e.target.value)}
-              autoComplete="name"
-              placeholder="Ex: Maria Popescu"
-            />
-          </label>
-          <label>
-            Email
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              placeholder="Ex: maria@vycprod.local"
-            />
-          </label>
-          <label>
-            Parolă
-            <input
-              type="password"
-              value={parola}
-              onChange={(e) => setParola(e.target.value)}
-              autoComplete="new-password"
-              placeholder="Minimum 8 caractere"
-            />
-          </label>
-          <label>
-            Confirmă parola
-            <input
-              type="password"
-              value={confirmare}
-              onChange={(e) => setConfirmare(e.target.value)}
-              autoComplete="new-password"
-              placeholder="Repetă parola"
-            />
-          </label>
+    <>
+      <h1 className={styles.title}>Cont nou</h1>
+      <p className={styles.sub}>Creează un cont gratuit ca să plasezi comenzi.</p>
 
-          {eroare && <p className="error">{eroare}</p>}
+      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+        <label className="field">
+          <span>Nume</span>
+          <input
+            className="input"
+            type="text"
+            value={nume}
+            onChange={(e) => setNume(e.target.value)}
+            autoComplete="name"
+            placeholder="Ex: Maria Popescu"
+          />
+        </label>
+        <label className="field">
+          <span>Email</span>
+          <input
+            className="input"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            placeholder="nume@exemplu.ro"
+          />
+        </label>
+        <label className="field">
+          <span>Parolă</span>
+          <input
+            className="input"
+            type="password"
+            value={parola}
+            onChange={(e) => setParola(e.target.value)}
+            autoComplete="new-password"
+            placeholder="Minimum 8 caractere"
+          />
+        </label>
+        <label className="field">
+          <span>Confirmă parola</span>
+          <input
+            className="input"
+            type="password"
+            value={confirmare}
+            onChange={(e) => setConfirmare(e.target.value)}
+            autoComplete="new-password"
+          />
+        </label>
 
-          <button type="submit" className="btn" disabled={trimite}>
-            {trimite ? "Se creează..." : "Creează cont"}
-          </button>
-        </form>
+        {eroare && (
+          <p className="error" role="alert">
+            {eroare}
+          </p>
+        )}
 
-        <p className={styles.alt}>
-          Ai deja cont? <Link to="/login">Autentifică-te</Link>
-        </p>
-      </section>
-    </div>
+        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={trimite}>
+          {trimite ? "Se creează contul..." : "Creează cont"}
+        </button>
+      </form>
+
+      <p className={styles.alt}>
+        Ai deja cont?{" "}
+        <Link to="/login" state={location.state}>
+          Intră în cont
+        </Link>
+      </p>
+    </>
   );
 }

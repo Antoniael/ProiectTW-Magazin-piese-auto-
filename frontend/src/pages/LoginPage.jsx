@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useCart } from "../context/cartContext.js";
 import styles from "./AuthForm.module.css";
 
 export default function LoginPage() {
   const { user, login } = useAuth();
+  const { openCart } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -13,10 +15,12 @@ export default function LoginPage() {
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
-  // Pagina pe care utilizatorul a încercat să o deschidă înainte de redirecționare
-  const destinatie = location.state?.from?.pathname || "/";
+  // Pagina de unde a venit utilizatorul (ex. coșul de pe o pagină de piesă)
+  const from = location.state?.from;
+  const destinatie = from ? `${from.pathname}${from.search ?? ""}` : "/";
+  const deschideCos = Boolean(location.state?.deschideCos);
 
-  if (user) return <Navigate to={destinatie} replace />;
+  if (user && !trimite) return <Navigate to={destinatie} replace />;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -29,68 +33,68 @@ export default function LoginPage() {
     try {
       await login(email, parola);
       navigate(destinatie, { replace: true });
+      // Coșul (salvat în browser) se redeschide ca utilizatorul să finalizeze comanda
+      if (deschideCos) openCart();
     } catch (err) {
       setEroare(err.message);
-    } finally {
       setTrimite(false);
     }
   }
 
   return (
-    <div className={styles.wrap}>
-      <section className="panel">
-        <div className="ep-eyebrow">Acces cont VYC PROD</div>
-        <h2 style={{ marginBottom: "4px" }}>Autentificare</h2>
-        <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-3)" }}>
-          Intră în cont pentru a accesa catalogul, coșul și facturile.
-        </p>
-        <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          <label>
-            Email
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              placeholder="Ex: ana@vycprod.local"
-              data-testid="login-email"
-            />
-          </label>
-          <label>
-            Parolă
-            <input
-              type="password"
-              value={parola}
-              onChange={(e) => setParola(e.target.value)}
-              autoComplete="current-password"
-              placeholder="Minimum 8 caractere"
-              data-testid="login-password"
-            />
-          </label>
+    <>
+      <h1 className={styles.title}>Bine ai revenit</h1>
+      <p className={styles.sub}>
+        {deschideCos ? "Intră în cont ca să finalizezi comanda. Coșul tău te așteaptă." : "Intră în contul tău VYC PROD."}
+      </p>
 
-          {eroare && (
-            <p className="error" data-testid="login-error">
-              {eroare}
-            </p>
-          )}
+      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+        <label className="field">
+          <span>Email</span>
+          <input
+            className="input"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            placeholder="nume@exemplu.ro"
+            data-testid="login-email"
+          />
+        </label>
+        <label className="field">
+          <span>Parolă</span>
+          <input
+            className="input"
+            type="password"
+            value={parola}
+            onChange={(e) => setParola(e.target.value)}
+            autoComplete="current-password"
+            data-testid="login-password"
+          />
+        </label>
 
-          <button
-            type="submit"
-            className="btn"
-            disabled={trimite}
-            data-testid="login-submit"
-          >
-            {trimite ? "Se verifică..." : "Intră în cont"}
-          </button>
-        </form>
+        {eroare && (
+          <p className="error" role="alert" data-testid="login-error">
+            {eroare}
+          </p>
+        )}
 
-        <p className={styles.alt}>
-          Nu ai cont? <Link to="/register">Creează unul</Link>
-        </p>
-        <p className={styles.demo}>
-          Conturi demo: <strong>ana@vycprod.local</strong> / <strong>bogdan@vycprod.local</strong> (parolă: <code>parola123</code>)
-        </p>
-      </section>
-    </div>
+        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={trimite} data-testid="login-submit">
+          {trimite ? "Se verifică..." : "Intră în cont"}
+        </button>
+      </form>
+
+      <p className={styles.alt}>
+        Nu ai cont?{" "}
+        <Link to="/register" state={location.state}>
+          Creează unul gratuit
+        </Link>
+      </p>
+
+      <p className={styles.demo}>
+        Conturi demo · <strong>Admin:</strong> antonia@vycprod.local · <strong>Client:</strong> ana@vycprod.local ·{" "}
+        <strong>parola:</strong> parola123
+      </p>
+    </>
   );
 }
