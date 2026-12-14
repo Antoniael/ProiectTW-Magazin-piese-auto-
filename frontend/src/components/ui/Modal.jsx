@@ -12,6 +12,12 @@ export default function Modal({ open, onClose, title, keepMounted = false, size 
   const titluId = useId();
   const panouRef = useRef(null);
   const focusAnterior = useRef(null);
+  // Ultima funcție de închidere, ținută separat: efectul de focus rulează doar la deschidere/închidere,
+  // nu la fiecare randare a paginii părinte (altfel focusul ar sări înapoi pe primul câmp)
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -24,7 +30,7 @@ export default function Modal({ open, onClose, title, keepMounted = false, size 
     function onKeyDown(e) {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose?.();
+        onCloseRef.current?.();
         return;
       }
       if (e.key !== "Tab" || !panou) return;
@@ -46,7 +52,7 @@ export default function Modal({ open, onClose, title, keepMounted = false, size 
       document.body.style.overflow = "";
       focusAnterior.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open && !keepMounted) return null;
 

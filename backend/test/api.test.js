@@ -135,3 +135,43 @@ test("catalog/99999 → 404, catalog/abc → 400", async () => {
   assert.equal((await cerere("/catalog/99999")).status, 404);
   assert.equal((await cerere("/catalog/abc")).status, 400);
 });
+
+// --- Rezumatul facturilor (cifrele întregului magazin) ---
+
+test("facturi/rezumat numără toate facturile magazinului, nu doar lista", async () => {
+  const { token } = await login("antonia@vycprod.local");
+  const lista = await cerere("/facturi", { token });
+  const r = await cerere("/facturi/rezumat", { token });
+  assert.equal(r.status, 200);
+  assert.equal(typeof r.body.numar, "number");
+  assert.equal(typeof r.body.total, "number");
+  assert.ok(r.body.numar > lista.body.length, `numar=${r.body.numar}, lista=${lista.body.length}`);
+  const sumaLista = lista.body.reduce((s, f) => s + Number(f.total), 0);
+  assert.ok(r.body.total > sumaLista);
+});
+
+test("facturi/rezumat e doar pentru administratori", async () => {
+  const { token } = await login("ana@vycprod.local");
+  const r = await cerere("/facturi/rezumat", { token });
+  assert.equal(r.status, 403);
+});
+
+// --- Comanda nu poate depăși stocul ---
+
+test("comanda peste stoc → 409, iar stocul rămâne neschimbat", async () => {
+  const { token } = await login("ana@vycprod.local");
+  const inainte = await cerere("/catalog/503");
+  const stoc = inainte.body.stocCantitate;
+  const r = await cerere("/facturi", {
+    token,
+    method: "POST",
+    body: {
+      client: { nume: "Test Stoc", telefon: "0700000000" },
+      produse: [{ id_produs: 503, cantitate: stoc + 1000 }],
+    },
+  });
+  assert.equal(r.status, 409);
+  assert.match(r.body.error, /stoc/i);
+  const dupa = await cerere("/catalog/503");
+  assert.equal(dupa.body.stocCantitate, stoc);
+});

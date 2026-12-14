@@ -120,6 +120,11 @@ export function fetchFacturi() {
   return request("/facturi");
 }
 
+// Numărul și valoarea tuturor facturilor (lista de facturi conține doar ultimele 100)
+export function fetchRezumatFacturi() {
+  return request("/facturi/rezumat");
+}
+
 export function fetchFactura(id) {
   return request(`/facturi/${id}`);
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { fetchFactura, fetchFacturi } from "../../api.js";
+import { fetchFactura, fetchFacturi, fetchRezumatFacturi } from "../../api.js";
 import { useCart } from "../../context/cartContext.js";
 import { formatData, formatPret } from "../../lib/piesa.js";
 import styles from "./gestiune.module.css";
@@ -11,6 +11,7 @@ export default function FacturiPage() {
   const idSelectat = Number(searchParams.get("id")) || null;
 
   const [facturi, setFacturi] = useState([]);
+  const [rezumat, setRezumat] = useState(null);
   const [cautare, setCautare] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -18,9 +19,11 @@ export default function FacturiPage() {
 
   useEffect(() => {
     let ignore = false;
-    fetchFacturi()
-      .then((data) => {
-        if (!ignore) setFacturi(data);
+    Promise.all([fetchFacturi(), fetchRezumatFacturi()])
+      .then(([data, rez]) => {
+        if (ignore) return;
+        setFacturi(data);
+        setRezumat(rez);
       })
       .catch((err) => {
         if (!ignore) setError(err.message);
@@ -57,8 +60,7 @@ export default function FacturiPage() {
     .sort((a, b) => b.id - a.id)
     .filter((f) => !q || (f.client_nume ?? "").toLowerCase().includes(q) || String(f.id).includes(q));
 
-  const total = facturi.reduce((s, f) => s + Number(f.total ?? 0), 0);
-  const medie = facturi.length ? total / facturi.length : 0;
+  const medie = rezumat?.numar ? rezumat.total / rezumat.numar : 0;
 
   return (
     <>
@@ -69,15 +71,15 @@ export default function FacturiPage() {
         </div>
       </div>
 
-      {!loading && facturi.length > 0 && (
+      {!loading && rezumat && (
         <div className={`${styles.stats} no-print`}>
           <div className={styles.stat}>
             <span>Facturi</span>
-            <strong>{facturi.length}</strong>
+            <strong>{rezumat.numar}</strong>
           </div>
           <div className={`${styles.stat} ${styles.brandStat}`}>
             <span>Total încasări</span>
-            <strong>{formatPret(total)}</strong>
+            <strong>{formatPret(rezumat.total)}</strong>
           </div>
           <div className={styles.stat}>
             <span>Medie / factură</span>
@@ -89,7 +91,7 @@ export default function FacturiPage() {
       <div className={styles.twoCol}>
         <section className="panel no-print" aria-labelledby="titlu-lista-facturi">
           <h2 id="titlu-lista-facturi" className={styles.sectionTitle}>
-            Lista facturilor
+            Ultimele {facturi.length} facturi
           </h2>
           <div className={styles.toolbar}>
             <label className="sr-only" htmlFor="cauta-facturi">
